@@ -1,0 +1,153 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Noto Sans SC', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  /* Define custom colors for the seal management system */
+  --primary: #0066CC;   /* Government blue */
+  --secondary: #2C3E50; /* Dark gray for navigation */
+  --accent: #C53030;    /* Seal red for important status */
+  --success: #16A085;   /* Success green */
+  --background: #F5F7FA; /* Main background */
+  --card: #FFFFFF;     /* Card background */
+  --border: #BDC3C7;    /* Neutral gray border */
+  --textSecondary: #7F8C8D; /* Secondary text */
+
+  color-scheme: light dark;
+  color: #242424;
+  background-color: #F5F7FA;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background-color: #F5F7FA !important;
+  min-height: 100vh;
+  scroll-behavior: smooth;
+}
+
+/* Custom checkbox styles to override default appearance */
+input[type="checkbox"] {
+  appearance: none;
+  background-color: #fff;
+  margin: 0;
+  font: inherit;
+  color: currentColor;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #BDC3C7;
+  border-radius: 4px;
+  transform: translateY(-0.075em);
+  display: grid;
+  place-content: center;
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transform-origin: bottom left;
+  transition: 120ms transform ease-in-out;
+  box-shadow: inset 1em 1em var(--primary);
+  background-color: CanvasText;
+}
+
+input[type="checkbox"]:checked::before {
+  transform: scale(1);
+  background-color: var(--primary);
+}
+
+/* Override default button styles to maintain design */
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+#app {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+/* Specific component styles that override Tailwind defaults */
+.header {
+  @apply fixed top-4 left-4 right-4 rounded-xl shadow-md z-50 px-6 py-4;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(189, 195, 199, 0.3);
+}
+
+.gradient-bg {
+  @apply bg-gradient-to-br from-background to-card;
+}
+
+.soft-card {
+  @apply transition-all duration-300 rounded-xl shadow-sm border border-border;
+}
+
+.soft-card:hover {
+  @apply -translate-y-1 shadow-lg;
+}
+
+.seal-status-active { 
+  @apply bg-accent text-white rounded-full px-3 py-1 text-sm;
+}
+.seal-status-inactive { 
+  @apply bg-border text-white rounded-full px-3 py-1 text-sm;
+}
+.seal-status-approved { 
+  @apply bg-success text-white rounded-full px-3 py-1 text-sm;
+}
+
+.pulse-animation {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(197, 48, 48, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(197, 48, 48, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(197, 48, 48, 0); }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
