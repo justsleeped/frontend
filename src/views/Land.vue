@@ -1,21 +1,20 @@
 <template>
   <div class="bg-background text-gray-800 relative overflow-hidden">
-    <!-- Animated background elements -->
+    <!-- 动画背景元素 -->
     <div class="absolute inset-0 overflow-hidden z-0">
-      <!-- Large floating shapes -->
+      <!-- 大型浮动形状 -->
       <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
       <div class="absolute top-1/3 right-1/4 w-72 h-72 bg-indigo-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
       <div class="absolute bottom-1/4 left-1/3 w-60 h-60 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
       
-      <!-- Floating geometric elements -->
+      <!-- 浮动几何元素 -->
       <div class="absolute top-20 left-10 w-16 h-16 rotate-45 border border-blue-200 opacity-20 animate-pulse-slow"></div>
       <div class="absolute top-1/2 right-20 w-12 h-12 rotate-12 border border-indigo-200 opacity-20 animate-pulse-slow animation-delay-3000"></div>
       <div class="absolute bottom-40 left-1/4 w-20 h-20 rounded-full border border-purple-200 opacity-20 animate-pulse-slow animation-delay-6000"></div>
     </div>
     
-    <!-- Header/Navigation -->
-    <header class="fixed top-4 left-4 right-4 header rounded-xl shadow-md z-50 px-6 py-4" 
-            style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(189, 195, 199, 0.3);">
+    <!-- 页眉/导航 -->
+    <header class="land-header fixed top-4 left-4 right-4 rounded-xl shadow-md z-50 px-6 py-4">
       <div class="container mx-auto flex justify-between items-center">
         <div class="flex items-center space-x-2">
           <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
@@ -38,13 +37,13 @@
       </div>
     </header>
     
-    <!-- Spacer for fixed header -->
-    <div class="h-20"></div> <!-- This creates space equal to header height -->
+    <!-- 固定头部的间距 -->
+    <div class="h-20"></div> <!-- 这里创建与头部高度相等的空间 -->
 
-    <!-- Hero Section with parallax effect -->
+    <!-- 带有视差效果的英雄区域 -->
     <section id="hero" class="h-[calc(100vh-5rem)] flex items-center relative" 
              style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
-      <!-- Parallax background elements -->
+      <!-- 视差背景元素 -->
       <div class="absolute inset-0 overflow-hidden">
         <div class="parallax-element absolute top-1/3 left-1/4 w-8 h-8 rounded-full bg-blue-200 opacity-40" style="transform: translateZ(0)"></div>
         <div class="parallax-element absolute top-1/4 right-1/3 w-6 h-6 rounded-full bg-indigo-200 opacity-40" style="transform: translateZ(0)"></div>
@@ -69,9 +68,9 @@
           </button>
         </div>
       </div>
-    </section>
+      </section>
 
-    <!-- Technology Stack Section -->
+    <!-- 技术栈区域 -->
     <section id="tech" class="pt-20 pb-16 bg-white fade-in-element">
       <div class="container mx-auto px-4">
         <div class="text-center mb-16 fade-in-element">
@@ -117,9 +116,9 @@
           </div>
         </div>
       </div>
-    </section>
+      </section>
 
-    <!-- Features Section -->
+    <!-- 特性区域 -->
     <section id="features" class="py-16 gradient-bg fade-in-element" 
              style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
       <div class="container mx-auto px-4">
@@ -184,9 +183,9 @@
           </div>
         </div>
       </div>
-    </section>
+      </section>
 
-    <!-- Workflow Section -->
+    <!-- 工作流程区域 -->
     <section id="workflow" class="py-16 bg-white fade-in-element">
       <div class="container mx-auto px-4">
         <div class="text-center mb-12 fade-in-element">
@@ -267,9 +266,9 @@
           </div>
         </div>
       </div>
-    </section>
+      </section>
 
-    <!-- Security & Compliance Section -->
+    <!-- 安全与合规区域 -->
     <section id="security" class="py-16 gradient-bg fade-in-element" 
              style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
       <div class="container mx-auto px-4">
@@ -383,9 +382,9 @@
           </div>
         </div>
       </div>
-    </section>
+      </section>
 
-    <!-- Benefits Section -->
+    <!-- 优势区域 -->
     <section class="py-16 bg-white fade-in-element">
       <div class="container mx-auto px-4">
         <div class="text-center mb-12 fade-in-element">
@@ -493,74 +492,75 @@
     </footer>
   </div>
 </template>
+  
+  <script setup>
+import { onMounted, onBeforeUnmount } from 'vue';
 
-<script>
-export default {
-  name: 'Home',
-  mounted() {
-    // Initialize font awesome icons if not already loaded
-    if (!document.querySelector('link[href*="font-awesome"]')) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
-      document.head.appendChild(link);
-    }
-    
-    // Add hover effect for soft cards
-    const cards = document.querySelectorAll('.soft-card');
-    cards.forEach(card => {
-      card.addEventListener('mouseenter', () => {
-        card.style.transform = 'translateY(-5px)';
-        card.style.boxShadow = '0 10px 15px rgba(0, 0, 0, 0.1)';
-      });
-      
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = 'translateY(0)';
-        card.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.05)';
-      });
+// 初始化字体图标
+onMounted(() => {
+  // 初始化font awesome图标（如果尚未加载）
+  if (!document.querySelector('link[href*="font-awesome"]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+    document.head.appendChild(link);
+  }
+  
+  // 为软卡片添加悬停效果
+  const cards = document.querySelectorAll('.soft-card');
+  cards.forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      card.style.transform = 'translateY(-5px)';
+      card.style.boxShadow = '0 10px 15px rgba(0, 0, 0, 0.1)';
     });
     
-    // Add parallax scrolling effect
-    window.addEventListener('scroll', this.handleParallaxScroll);
-    
-    // Add scroll-based fade-in animations
-    window.addEventListener('scroll', this.handleScrollAnimations);
-    
-    // Trigger initial scroll animation check
-    this.handleScrollAnimations();
-  },
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'translateY(0)';
+      card.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.05)';
+    });
+  });
   
-  beforeUnmount() {
-    window.removeEventListener('scroll', this.handleParallaxScroll);
-    window.removeEventListener('scroll', this.handleScrollAnimations);
-  },
+  // 添加视差滚动效果
+  window.addEventListener('scroll', handleParallaxScroll);
   
-  methods: {
-    handleParallaxScroll() {
-      const scrolled = window.pageYOffset;
-      const parallaxElements = document.querySelectorAll('.parallax-element');
-      
-      parallaxElements.forEach((element, index) => {
-        const speed = 0.5 + (index * 0.1); // Different speeds for each element
-        const yPos = -(scrolled * speed);
-        element.style.transform = `translate3d(0, ${yPos}px, 0)`;
-      });
-    },
+  // 添加基于滚动的淡入动画
+  window.addEventListener('scroll', handleScrollAnimations);
+  
+  // 触发初始滚动动画检查
+  handleScrollAnimations();
+});
+
+// 组件卸载前移除事件监听器
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleParallaxScroll);
+  window.removeEventListener('scroll', handleScrollAnimations);
+});
+
+// 处理视差滚动
+const handleParallaxScroll = () => {
+  const scrolled = window.pageYOffset;
+  const parallaxElements = document.querySelectorAll('.parallax-element');
+  
+  parallaxElements.forEach((element, index) => {
+    const speed = 0.5 + (index * 0.1); // 每个元素的不同速度
+    const yPos = -(scrolled * speed);
+    element.style.transform = `translate3d(0, ${yPos}px, 0)`;
+  });
+};
+
+// 处理滚动动画
+const handleScrollAnimations = () => {
+  const fadeElements = document.querySelectorAll('.fade-in-element:not(.visible)');
+  
+  fadeElements.forEach(element => {
+    const elementTop = element.getBoundingClientRect().top;
+    const elementVisible = 150; // 像素阈值
     
-    handleScrollAnimations() {
-      const fadeElements = document.querySelectorAll('.fade-in-element:not(.visible)');
-      
-      fadeElements.forEach(element => {
-        const elementTop = element.getBoundingClientRect().top;
-        const elementVisible = 150; // Pixel threshold
-        
-        if (elementTop < window.innerHeight - elementVisible) {
-          element.classList.add('visible');
-        }
-      });
+    if (elementTop < window.innerHeight - elementVisible) {
+      element.classList.add('visible');
     }
-  }
-}
+  });
+};
 </script>
 
 <style scoped>
@@ -585,7 +585,7 @@ export default {
 .border { border-color: var(--border); }
 .textSecondary { color: var(--textSecondary); }
 
-.header {
+.land-header {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(189, 195, 199, 0.3);

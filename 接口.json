@@ -1,0 +1,1362 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "基于RBAC与工作流引擎智能印章管控系统",
+    "description": "基于RBAC与工作流引擎智能印章管控系统API文档",
+    "contact": {
+      "name": "",
+      "email": ""
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:9090/api",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/v1/sysUser/{id}/update": {
+      "put": {
+        "tags": [
+          "用户表接口"
+        ],
+        "summary": "修改",
+        "operationId": "updateSysUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysUserForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysRole/{id}/update": {
+      "put": {
+        "tags": [
+          "角色表接口"
+        ],
+        "summary": "修改",
+        "operationId": "updateSysRole",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysRoleForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysPermission/{id}/update": {
+      "put": {
+        "tags": [
+          "权限表接口"
+        ],
+        "summary": "修改",
+        "operationId": "updateSysPermission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysPermissionForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysUser/page": {
+      "post": {
+        "tags": [
+          "用户表接口"
+        ],
+        "summary": "分页列表",
+        "operationId": "pageSysUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysUserPageQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResultSysUserVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysUser/add": {
+      "post": {
+        "tags": [
+          "用户表接口"
+        ],
+        "summary": "新增",
+        "operationId": "saveSysUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysUserForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultLong"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysRole/page": {
+      "post": {
+        "tags": [
+          "角色表接口"
+        ],
+        "summary": "分页列表",
+        "operationId": "pageSysRole",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysRolePageQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResultSysRoleVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysRole/add": {
+      "post": {
+        "tags": [
+          "角色表接口"
+        ],
+        "summary": "新增",
+        "operationId": "saveSysRole",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysRoleForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultLong"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysPermission/page": {
+      "post": {
+        "tags": [
+          "权限表接口"
+        ],
+        "summary": "分页列表",
+        "operationId": "pageSysPermission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysPermissionPageQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResultSysPermissionVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysPermission/add": {
+      "post": {
+        "tags": [
+          "权限表接口"
+        ],
+        "summary": "新增",
+        "operationId": "saveSysPermission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SysPermissionForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultLong"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "认证管理"
+        ],
+        "summary": "用户注册",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "认证管理"
+        ],
+        "summary": "用户登出",
+        "operationId": "logout",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "认证管理"
+        ],
+        "summary": "用户登录",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultTokenVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysUser/{id}/form": {
+      "get": {
+        "tags": [
+          "用户表接口"
+        ],
+        "summary": "详情(根据ID获取)",
+        "operationId": "getSysUserForm",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultSysUserVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysRole/{id}/form": {
+      "get": {
+        "tags": [
+          "角色表接口"
+        ],
+        "summary": "详情(根据ID获取)",
+        "operationId": "getSysRoleForm",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultSysRoleVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysRole/list": {
+      "get": {
+        "tags": [
+          "角色表接口"
+        ],
+        "summary": "列表",
+        "operationId": "listSysRole",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultListSysRoleVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysPermission/{id}/form": {
+      "get": {
+        "tags": [
+          "权限表接口"
+        ],
+        "summary": "详情(根据ID获取)",
+        "operationId": "getSysPermissionForm",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultSysPermissionVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysPermission/list": {
+      "get": {
+        "tags": [
+          "权限表接口"
+        ],
+        "summary": "列表",
+        "operationId": "listSysPermission",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultListSysPermissionVO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysUser/{ids}/delete": {
+      "delete": {
+        "tags": [
+          "用户表接口"
+        ],
+        "summary": "删除",
+        "operationId": "deleteSysUser",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "path",
+            "description": "需要删除的IDs，多个以英文逗号(,)分割",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysRole/{ids}/delete": {
+      "delete": {
+        "tags": [
+          "角色表接口"
+        ],
+        "summary": "删除",
+        "operationId": "deleteSysRole",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "path",
+            "description": "需要删除的IDs，多个以英文逗号(,)分割",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sysPermission/{ids}/delete": {
+      "delete": {
+        "tags": [
+          "权限表接口"
+        ],
+        "summary": "删除",
+        "operationId": "deleteSysPermission",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "path",
+            "description": "需要删除的IDs，多个以英文逗号(,)分割",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SysUserForm": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "用户ID，主键自增",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string",
+            "description": "学号，唯一"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码，加密存储"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "roleIds": {
+            "type": "array",
+            "description": "角色ID列表",
+            "items": {
+              "type": "integer",
+              "description": "角色ID列表",
+              "format": "int64"
+            }
+          },
+          "email": {
+            "type": "string",
+            "description": "邮箱，唯一"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号"
+          },
+          "avatar": {
+            "type": "string",
+            "description": "头像URL"
+          },
+          "gender": {
+            "type": "integer",
+            "description": "性别（0-未知，1-男，2-女）",
+            "format": "int32"
+          },
+          "birthday": {
+            "type": "string",
+            "description": "生日",
+            "format": "date"
+          },
+          "introduction": {
+            "type": "string",
+            "description": "个人简介"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态（0禁用，1启用）",
+            "format": "int32"
+          }
+        },
+        "description": "用户表表单信息"
+      },
+      "ResultBoolean": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SysRoleForm": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "角色ID，主键自增",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string",
+            "description": "角色编码"
+          },
+          "name": {
+            "type": "string",
+            "description": "角色名称"
+          },
+          "sort": {
+            "type": "integer",
+            "description": "显示顺序",
+            "format": "int32"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态（0禁用，1启用）",
+            "format": "int32"
+          },
+          "permissionIds": {
+            "type": "array",
+            "description": "权限ID列表",
+            "items": {
+              "type": "integer",
+              "description": "权限ID列表",
+              "format": "int64"
+            }
+          }
+        },
+        "description": "角色表表单信息"
+      },
+      "SysPermissionForm": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "权限ID，主键自增",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string",
+            "description": "权限编码"
+          },
+          "name": {
+            "type": "string",
+            "description": "权限名称"
+          },
+          "resource": {
+            "type": "string",
+            "description": "资源标识"
+          },
+          "action": {
+            "type": "string",
+            "description": "操作"
+          },
+          "type": {
+            "type": "string",
+            "description": "类型（API/MENU/BUTTON）"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态（0禁用，1启用）",
+            "format": "int32"
+          }
+        },
+        "description": "权限表表单信息"
+      },
+      "SysUserPageQuery": {
+        "type": "object",
+        "properties": {
+          "pageNum": {
+            "type": "integer",
+            "description": "页码",
+            "format": "int32",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "每页记录数",
+            "format": "int32",
+            "example": 10
+          },
+          "username": {
+            "type": "string",
+            "description": "学号，唯一"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "gender": {
+            "type": "integer",
+            "description": "性别（0-未知，1-男，2-女）",
+            "format": "int32"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态，1-正常，0-禁用",
+            "format": "int32"
+          }
+        },
+        "description": "查询用户表对象"
+      },
+      "DataSysUserVO": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SysUserVO"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PageResultSysUserVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DataSysUserVO"
+          }
+        }
+      },
+      "SysPermissionVO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "权限ID，主键自增",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string",
+            "description": "权限编码"
+          },
+          "name": {
+            "type": "string",
+            "description": "权限名称"
+          },
+          "resource": {
+            "type": "string",
+            "description": "资源标识"
+          },
+          "action": {
+            "type": "string",
+            "description": "操作"
+          },
+          "type": {
+            "type": "string",
+            "description": "类型（API/MENU/BUTTON）"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态（0禁用，1启用）",
+            "format": "int32"
+          }
+        },
+        "description": "权限表列表对象"
+      },
+      "SysRoleVO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "角色ID，主键自增",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string",
+            "description": "角色编码"
+          },
+          "name": {
+            "type": "string",
+            "description": "角色名称"
+          },
+          "sort": {
+            "type": "integer",
+            "description": "显示顺序",
+            "format": "int32"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态（0禁用，1启用）",
+            "format": "int32"
+          },
+          "permissions": {
+            "type": "array",
+            "description": "权限列表",
+            "items": {
+              "$ref": "#/components/schemas/SysPermissionVO"
+            }
+          }
+        },
+        "description": "角色表列表对象"
+      },
+      "SysUserVO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "用户ID，主键自增",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string",
+            "description": "学号，唯一"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "email": {
+            "type": "string",
+            "description": "邮箱，唯一"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号"
+          },
+          "avatar": {
+            "type": "string",
+            "description": "头像URL"
+          },
+          "gender": {
+            "type": "integer",
+            "description": "性别（0-未知，1-男，2-女）",
+            "format": "int32"
+          },
+          "birthday": {
+            "type": "string",
+            "description": "生日",
+            "format": "date-time"
+          },
+          "introduction": {
+            "type": "string",
+            "description": "个人简介"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态（0禁用，1启用）",
+            "format": "int32"
+          },
+          "roles": {
+            "type": "array",
+            "description": "用户角色列表",
+            "items": {
+              "$ref": "#/components/schemas/SysRoleVO"
+            }
+          }
+        },
+        "description": "用户表列表对象"
+      },
+      "ResultLong": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SysRolePageQuery": {
+        "type": "object",
+        "properties": {
+          "pageNum": {
+            "type": "integer",
+            "description": "页码",
+            "format": "int32",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "每页记录数",
+            "format": "int32",
+            "example": 10
+          },
+          "code": {
+            "type": "string",
+            "description": "角色编码"
+          },
+          "name": {
+            "type": "string",
+            "description": "角色名称"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态，1-启用，0-禁用",
+            "format": "int32"
+          }
+        },
+        "description": "查询角色表对象"
+      },
+      "DataSysRoleVO": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SysRoleVO"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PageResultSysRoleVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DataSysRoleVO"
+          }
+        }
+      },
+      "SysPermissionPageQuery": {
+        "type": "object",
+        "properties": {
+          "pageNum": {
+            "type": "integer",
+            "description": "页码",
+            "format": "int32",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "每页记录数",
+            "format": "int32",
+            "example": 10
+          },
+          "code": {
+            "type": "string",
+            "description": "权限编码"
+          },
+          "name": {
+            "type": "string",
+            "description": "权限名称"
+          },
+          "type": {
+            "type": "string",
+            "description": "类型（API/MENU/BUTTON）"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态，1-启用，0-禁用",
+            "format": "int32"
+          }
+        },
+        "description": "查询权限表对象"
+      },
+      "DataSysPermissionVO": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SysPermissionVO"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PageResultSysPermissionVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DataSysPermissionVO"
+          }
+        }
+      },
+      "RegisterForm": {
+        "required": [
+          "email",
+          "emailCode",
+          "password",
+          "realName",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "学号"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "email": {
+            "type": "string",
+            "description": "邮箱"
+          },
+          "emailCode": {
+            "type": "string",
+            "description": "邮箱验证码"
+          }
+        },
+        "description": "用户注册表单"
+      },
+      "LoginForm": {
+        "required": [
+          "password",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "学号"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码"
+          }
+        },
+        "description": "用户登录表单"
+      },
+      "ResultTokenVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TokenVO"
+          }
+        }
+      },
+      "TokenVO": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT Token"
+          }
+        },
+        "description": "登录响应信息"
+      },
+      "ResultSysUserVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SysUserVO"
+          }
+        }
+      },
+      "ResultSysRoleVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SysRoleVO"
+          }
+        }
+      },
+      "ResultListSysRoleVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SysRoleVO"
+            }
+          }
+        }
+      },
+      "ResultSysPermissionVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SysPermissionVO"
+          }
+        }
+      },
+      "ResultListSysPermissionVO": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SysPermissionVO"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-openapi": {
+    "x-setting": {
+      "customCode": 200,
+      "language": "zh-CN",
+      "enableSwaggerModels": true,
+      "swaggerModelName": "Swagger Models",
+      "enableReloadCacheParameter": false,
+      "enableAfterScript": true,
+      "enableDocumentManage": true,
+      "enableVersion": true,
+      "enableRequestCache": true,
+      "enableFilterMultipartApis": false,
+      "enableFilterMultipartApiMethodType": "POST",
+      "enableHost": false,
+      "enableHostText": "",
+      "enableDynamicParameter": false,
+      "enableDebug": true,
+      "enableFooter": true,
+      "enableFooterCustom": false,
+      "enableSearch": true,
+      "enableOpenApi": true,
+      "enableHomeCustom": false,
+      "enableGroup": true,
+      "enableResponseCode": true
+    },
+    "x-markdownFiles": []
+  }
+}

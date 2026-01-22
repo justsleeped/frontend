@@ -13,15 +13,16 @@
         
         <form @submit.prevent="handleLogin">
           <div class="input-group" style="margin-bottom: 20px;">
-            <label for="username" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2C3E50;">用户名</label>
+            <label for="username" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2C3E50;">账号</label>
             <input 
               type="text" 
               id="username" 
               v-model="username" 
               name="username" 
-              placeholder="请输入用户名或邮箱" 
+              placeholder="请输入账号 " 
               required
-              style="width: 100%; padding: 14px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+              :disabled="loading"
+              style="width: 100%; padding: 14px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
               @focus="setFocusStyle($event)"
               @blur="removeFocusStyle($event)"
             >
@@ -36,7 +37,8 @@
               name="password" 
               placeholder="请输入密码" 
               required
-              style="width: 100%; padding: 14px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+              :disabled="loading"
+              style="width: 100%; padding: 14px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
               @focus="setFocusStyle($event)"
               @blur="removeFocusStyle($event)"
             >
@@ -58,8 +60,9 @@
           </div>
           
           <button type="submit" class="btn-login" 
+                  :disabled="loading"
                   style="width: 100%; padding: 16px; background: #0066CC; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
-            登录系统
+            {{ loading ? '登录中...' : '登录系统' }}
           </button>
         </form>
         
@@ -83,52 +86,97 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'Login',
-  data() {
-    return {
-      username: '',
-      password: '',
-      rememberMe: false
-    }
-  },
-  methods: {
-    handleLogin() {
-      // Simple validation
-      if(this.username.trim() === '' || this.password.trim() === '') {
-        alert('请填写完整的用户名和密码');
-        return;
-      }
-      
-      // Simulate login
-      alert('登录成功！欢迎使用智能印章管控系统。');
-      // In a real app, you would typically redirect to dashboard
-      // this.$router.push('/dashboard'); 
-      // For this demo, let's go to home page
-      this.$router.push('/');
-    },
-    setFocusStyle(event) {
-      event.target.style.outline = 'none';
-      event.target.style.borderColor = '#0066CC';
-      event.target.style.boxShadow = '0 0 0 3px rgba(0, 102, 204, 0.1)';
-    },
-    removeFocusStyle(event) {
-      event.target.style.outline = '';
-      event.target.style.borderColor = 'rgba(189, 195, 199, 0.3)';
-      event.target.style.boxShadow = '';
-    }
-  },
-  mounted() {
-    // Initialize font awesome icons if not already loaded
-    if (!document.querySelector('link[href*="font-awesome"]')) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
-      document.head.appendChild(link);
-    }
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { login } from '@/api/auth.js';
+import { useUserStore } from '@/stores/userStore.js';
+
+const router = useRouter();
+
+// 定义响应式数据
+const username = ref('');
+const password = ref('');
+const rememberMe = ref(false);
+const loading = ref(false);
+
+// 登录处理函数
+const handleLogin = async () => {
+  // 简单验证
+  if(username.value.trim() === '' || password.value.trim() === '') {
+    ElMessage.error('请填写完整的用户名和密码');
+    return;
   }
-}
+  
+  loading.value = true;
+  
+  try {
+    const response = await login(username.value, password.value);
+    
+    if(response.status === 200 && response.data) {
+      // 获取用户存储实例
+      const userStore = useUserStore();
+      // 存储token
+      userStore.setToken(response.data.accessToken);
+      
+      // 显示成功消息
+      ElMessage.success('登录成功！欢迎使用智能印章管控系统。');
+      
+      // 跳转到首页
+      router.push('/main');
+    } else {
+      ElMessage.error('登录失败：' + (response.statusText || '未知错误'));
+    }
+  } catch (error) {
+    console.error('Login error:', error);
+    let errorMessage = '登录失败';
+    if (error.response) {
+      // 服务器返回了错误状态码
+      if (error.response.status === 401) {
+        errorMessage = '用户名或密码错误';
+      } else if (error.response.status === 400) {
+        errorMessage = '请求参数错误';
+      } else {
+        errorMessage = error.response.data?.message || `服务器错误 (${error.response.status})`;
+      }
+    } else if (error.request) {
+      // 请求已发出但没有收到响应
+      errorMessage = '网络连接错误，请检查网络连接';
+    } else {
+      // 其他错误
+      errorMessage = error.message || '发生未知错误';
+    }
+    ElMessage.error(errorMessage);
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 设置焦点样式
+const setFocusStyle = (event) => {
+  event.target.style.outline = 'none';
+  event.target.style.borderColor = '#0066CC';
+  event.target.style.boxShadow = '0 0 0 3px rgba(0, 102, 204, 0.1)';
+};
+
+// 移除焦点样式
+const removeFocusStyle = (event) => {
+  event.target.style.outline = '';
+  event.target.style.borderColor = 'rgba(189, 195, 199, 0.3)';
+  event.target.style.boxShadow = '';
+};
+
+// 组件挂载后初始化font awesome图标
+onMounted(() => {
+  // 初始化font awesome图标
+  if (!document.querySelector('link[href*="font-awesome"]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+    document.head.appendChild(link);
+  }
+});
 </script>
 
 <style scoped>
@@ -163,6 +211,11 @@ export default {
   box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
 }
 
+.input-group input:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+
 .btn-login {
   width: 100%;
   padding: 16px;
@@ -176,10 +229,17 @@ export default {
   transition: all 0.3s ease;
 }
 
-.btn-login:hover {
+.btn-login:hover:not(:disabled) {
   background: #0056b3;
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+}
+
+.btn-login:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .divider {

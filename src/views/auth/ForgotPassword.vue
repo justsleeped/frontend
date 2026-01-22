@@ -21,7 +21,7 @@
               name="email" 
               placeholder="请输入您的邮箱地址" 
               required
-              style="width: 100%; padding: 14px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+              style="width: 100%; padding: 14px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
               @focus="setFocusStyle($event)"
               @blur="removeFocusStyle($event)"
             >
@@ -41,47 +41,51 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'ForgotPassword',
-  data() {
-    return {
-      email: ''
-    }
-  },
-  methods: {
-    handleForgotPassword() {
-      // Simple validation
-      if(this.email.trim() === '') {
-        alert('请输入您的邮箱地址');
-        return;
-      }
-      
-      // Simulate password reset request
-      alert('重置密码邮件已发送至您的邮箱，请查收并按邮件提示完成密码重置。');
-      this.$router.push('/login');
-    },
-    setFocusStyle(event) {
-      event.target.style.outline = 'none';
-      event.target.style.borderColor = '#0066CC';
-      event.target.style.boxShadow = '0 0 0 3px rgba(0, 102, 204, 0.1)';
-    },
-    removeFocusStyle(event) {
-      event.target.style.outline = '';
-      event.target.style.borderColor = 'rgba(189, 195, 199, 0.3)';
-      event.target.style.boxShadow = '';
-    }
-  },
-  mounted() {
-    // Initialize font awesome icons if not already loaded
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+
+const router = useRouter();
+const email = ref('');
+
+// 处理忘记密码
+const handleForgotPassword = () => {
+  // 简单验证
+  if(email.value.trim() === '') {
+    ElMessage.error('请输入您的邮箱地址');
+    return;
+  }
+  
+  // 模拟密码重置请求
+  ElMessage.success('重置密码邮件已发送至您的邮箱，请查收并按邮件提示完成密码重置。');
+  router.push('/login');
+};
+
+// 设置焦点样式
+const setFocusStyle = (event) => {
+  event.target.style.outline = 'none';
+  event.target.style.borderColor = '#0066CC';
+  event.target.style.boxShadow = '0 0 0 3px rgba(0, 102, 204, 0.1)';
+};
+
+// 移除焦点样式
+const removeFocusStyle = (event) => {
+  event.target.style.outline = '';
+  event.target.style.borderColor = 'rgba(189, 195, 199, 0.3)';
+  event.target.style.boxShadow = '';
+};
+
+// 组件挂载后初始化font awesome图标
+onMounted(() => {
+  // 如果尚未加载则初始化font awesome图标
     if (!document.querySelector('link[href*="font-awesome"]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
       document.head.appendChild(link);
     }
-  }
-}
+});
 </script>
 
 <style scoped>

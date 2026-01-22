@@ -15,15 +15,15 @@
           <!-- 第一行：用户名和姓名 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 20px;">
             <div class="input-group" style="margin-bottom: 15px;">
-              <label for="username" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2C3E50; font-size: 14px;">用户名</label>
+              <label for="username" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2C3E50; font-size: 14px;">账号</label>
               <input 
                 type="text" 
                 id="username" 
                 v-model="username" 
                 name="username" 
-                placeholder="请输入用户名" 
+                placeholder="请输入账号" 
                 required
-                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
                 @focus="setFocusStyle($event)"
                 @blur="removeFocusStyle($event)"
               >
@@ -37,7 +37,7 @@
                 name="fullName" 
                 placeholder="请输入您的姓名" 
                 required
-                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
                 @focus="setFocusStyle($event)"
                 @blur="removeFocusStyle($event)"
               >
@@ -55,7 +55,7 @@
                 name="email" 
                 placeholder="请输入邮箱地址" 
                 required
-                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
                 @focus="setFocusStyle($event)"
                 @blur="removeFocusStyle($event)"
               >
@@ -70,7 +70,7 @@
                   name="verificationCode" 
                   placeholder="输入验证码" 
                   required
-                  style="flex: 1; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+                  style="flex: 1; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
                   @focus="setFocusStyle($event)"
                   @blur="removeFocusStyle($event)"
                 >
@@ -87,39 +87,9 @@
             </div>
           </div>
           
-          <!-- 第三行：所属机构和职位 -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 20px;">
-            <div class="input-group" style="margin-bottom: 15px;">
-              <label for="organization" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2C3E50; font-size: 14px;">所属机构</label>
-              <input 
-                type="text" 
-                id="organization" 
-                v-model="organization" 
-                name="organization" 
-                placeholder="请输入所属机构名称" 
-                required
-                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
-                @focus="setFocusStyle($event)"
-                @blur="removeFocusStyle($event)"
-              >
-            </div>
-            <div class="input-group" style="margin-bottom: 15px;">
-              <label for="position" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2C3E50; font-size: 14px;">职位</label>
-              <input 
-                type="text" 
-                id="position" 
-                v-model="position" 
-                name="position" 
-                placeholder="请输入职位" 
-                required
-                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
-                @focus="setFocusStyle($event)"
-                @blur="removeFocusStyle($event)"
-              >
-            </div>
-          </div>
+
           
-          <!-- 第四行：密码和确认密码 -->
+          <!-- 第三行：密码和确认密码 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 20px;">
             <div class="input-group" style="margin-bottom: 15px;">
               <label for="password" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2C3E50; font-size: 14px;">密码</label>
@@ -130,7 +100,7 @@
                 name="password" 
                 placeholder="请输入密码" 
                 required
-                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
                 @focus="setFocusStyle($event)"
                 @blur="removeFocusStyle($event)"
               >
@@ -144,7 +114,7 @@
                 name="confirmPassword" 
                 placeholder="请再次输入密码" 
                 required
-                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.8);"
+                style="width: 100%; padding: 12px; border: 1px solid rgba(189, 195, 199, 0.3); border-radius: 10px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95);"
                 @focus="setFocusStyle($event)"
                 @blur="removeFocusStyle($event)"
               >
@@ -161,14 +131,15 @@
               name="terms" 
               class="w-4 h-4 text-primary bg-white border-gray-300 rounded focus:ring-primary focus:ring-2" 
               required
-              style="border-radius: 4px; background: rgba(255, 255, 255, 0.8);"
+              style="border-radius: 4px; background: rgba(255, 255, 255, 0.95);"
             >
             <label for="terms" class="ml-2 text-xs text-gray-600" style="margin-left: 6px; font-size: 12px; color: #7F8C8D;">我同意 <a href="#" class="text-primary hover:underline" style="color: #0066CC;">服务条款</a> 和 <a href="#" class="text-primary hover:underline" style="color: #0066CC;">隐私政策</a></label>
           </div>
           
           <button type="submit" class="btn-register" 
+                  :disabled="loading"
                   style="width: 100%; padding: 14px; background: #0066CC; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
-            注册账户
+            {{ loading ? '注册中...' : '注册账户' }}
           </button>
         </form>
         
@@ -192,120 +163,167 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'Register',
-  data() {
-    return {
-      fullName: '',
-      email: '',
-      organization: '',
-      position: '',
-      username: '',
-      password: '',
-      confirmPassword: '',
-      verificationCode: '', // 验证码
-      acceptedTerms: false,
-      isSendingCode: false, // 是否正在发送验证码
-      codeButtonText: '获取验证码', // 验证码按钮文字
-      countdown: 60 // 倒计时秒数
-    }
-  },
-  methods: {
-    handleRegister() {
-      if(this.password !== this.confirmPassword) {
-        alert('两次输入的密码不一致，请重新输入');
-        return;
-      }
-      
-      if(this.password.length < 6) {
-        alert('密码长度至少为6位');
-        return;
-      }
-      
-      if(!this.acceptedTerms) {
-        alert('请同意服务条款和隐私政策');
-        return;
-      }
-      
-      if(this.verificationCode.trim() === '') {
-        alert('请输入验证码');
-        return;
-      }
-      
-      // Simple validation
-      if(this.email.trim() === '' || this.username.trim() === '') {
-        alert('请填写必填信息');
-        return;
-      }
-      
-      // Simulate registration
-      alert('注册成功！您的账户已创建，请登录系统。');
-      this.$router.push('/login');
-    },
-    sendVerificationCode() {
-      if (!this.email) {
-        alert('请先填写邮箱地址');
-        return;
-      }
-      
-      // 简单邮箱格式验证
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(this.email)) {
-        alert('请输入有效的邮箱地址');
-        return;
-      }
-      
-      // 模拟发送验证码
-      this.isSendingCode = true;
-      let seconds = this.countdown;
-      this.codeButtonText = `${seconds}秒后重发`;
-      
-      const timer = setInterval(() => {
-        seconds--;
-        this.codeButtonText = `${seconds}秒后重发`;
-        
-        if (seconds <= 0) {
-          clearInterval(timer);
-          this.isSendingCode = false;
-          this.codeButtonText = '重新获取';
-        }
-      }, 1000);
-      
-      // 模拟API调用
-      console.log(`验证码已发送到: ${this.email}`);
-      alert('验证码已发送到您的邮箱，请注意查收！');
-    },
-    setFocusStyle(event) {
-      event.target.style.outline = 'none';
-      event.target.style.borderColor = '#0066CC';
-      event.target.style.boxShadow = '0 0 0 3px rgba(0, 102, 204, 0.1)';
-    },
-    removeFocusStyle(event) {
-      event.target.style.outline = '';
-      event.target.style.borderColor = 'rgba(189, 195, 199, 0.3)';
-      event.target.style.boxShadow = '';
-    }
-  },
-  mounted() {
-    // Initialize font awesome icons if not already loaded
-    if (!document.querySelector('link[href*="font-awesome"]')) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
-      document.head.appendChild(link);
-    }
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { register } from '@/api/auth.js';
+
+const router = useRouter();
+
+// 定义响应式数据
+const fullName = ref('');
+const email = ref('');
+const username = ref('');
+const password = ref('');
+const confirmPassword = ref('');
+const verificationCode = ref(''); // 验证码
+const acceptedTerms = ref(false);
+const isSendingCode = ref(false); // 是否正在发送验证码
+const codeButtonText = ref('获取验证码'); // 验证码按钮文字
+const countdown = ref(60); // 倒计时秒数
+const loading = ref(false);
+
+// 注册处理函数
+const handleRegister = async () => {
+  if(password.value !== confirmPassword.value) {
+    ElMessage.error('两次输入的密码不一致，请重新输入');
+    return;
   }
-}
+  
+  if(password.value.length < 6) {
+    ElMessage.error('密码长度至少为6位');
+    return;
+  }
+  
+  if(!acceptedTerms.value) {
+    ElMessage.error('请同意服务条款和隐私政策');
+    return;
+  }
+  
+  if(verificationCode.value.trim() === '') {
+    ElMessage.error('请输入验证码');
+    return;
+  }
+  
+  // 简单验证
+  if(email.value.trim() === '' || username.value.trim() === '' || fullName.value.trim() === '') {
+    ElMessage.error('请填写必填信息');
+    return;
+  }
+  
+  loading.value = true;
+  
+  try {
+    const userData = {
+      username: username.value,
+      password: password.value,
+      realName: fullName.value,
+      email: email.value,
+      emailCode: verificationCode.value
+    };
+    
+    const response = await register(userData);
+    
+    if(response.status === 200) {
+      ElMessage.success('注册成功！您的账户已创建，请登录系统。');
+      router.push('/login');
+    } else {
+      ElMessage.error('注册失败：' + (response.statusText || '未知错误'));
+    }
+  } catch (error) {
+    console.error('Registration error:', error);
+    let errorMessage = '注册失败';
+    if (error.response) {
+      // 服务器返回了错误状态码
+      if (error.response.status === 400) {
+        errorMessage = error.response.data?.message || '请求参数错误';
+      } else if (error.response.status === 409) {
+        errorMessage = '用户名或邮箱已被占用';
+      } else {
+        errorMessage = error.response.data?.message || `服务器错误 (${error.response.status})`;
+      }
+    } else if (error.request) {
+      // 请求已发出但没有收到响应
+      errorMessage = '网络连接错误，请检查网络连接';
+    } else {
+      // 其他错误
+      errorMessage = error.message || '发生未知错误';
+    }
+    ElMessage.error(errorMessage);
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 发送验证码
+const sendVerificationCode = () => {
+  if (!email.value) {
+    ElMessage.error('请先填写邮箱地址');
+    return;
+  }
+  
+  // 简单邮箱格式验证
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email.value)) {
+    ElMessage.error('请输入有效的邮箱地址');
+    return;
+  }
+  
+  // 模拟发送验证码
+  isSendingCode.value = true;
+  let seconds = countdown.value;
+  codeButtonText.value = `${seconds}秒后重发`;
+  
+  const timer = setInterval(() => {
+    seconds--;
+    codeButtonText.value = `${seconds}秒后重发`;
+    
+    if (seconds <= 0) {
+      clearInterval(timer);
+      isSendingCode.value = false;
+      codeButtonText.value = '重新获取';
+    }
+  }, 1000);
+  
+  // 模拟API调用
+  console.log(`验证码已发送到: ${email.value}`);
+  ElMessage.success('验证码已发送到您的邮箱，请注意查收！');
+};
+
+// 设置焦点样式
+const setFocusStyle = (event) => {
+  event.target.style.outline = 'none';
+  event.target.style.borderColor = '#0066CC';
+  event.target.style.boxShadow = '0 0 0 3px rgba(0, 102, 204, 0.1)';
+};
+
+// 移除焦点样式
+const removeFocusStyle = (event) => {
+  event.target.style.outline = '';
+  event.target.style.borderColor = 'rgba(189, 195, 199, 0.3)';
+  event.target.style.boxShadow = '';
+};
+
+// 组件挂载后初始化font awesome图标
+onMounted(() => {
+  // 初始化font awesome图标
+  if (!document.querySelector('link[href*="font-awesome"]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+    document.head.appendChild(link);
+  }
+});
 </script>
 
 <style scoped>
 .form-body {
-  padding: 40px;
+  padding: 20px 40px;
 }
 
 .input-group {
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 
 .input-group label {
@@ -313,14 +331,15 @@ export default {
   margin-bottom: 8px;
   font-weight: 500;
   color: #2C3E50;
+  font-size: 14px;
 }
 
 .input-group input {
   width: 100%;
-  padding: 14px;
+  padding: 12px;
   border: 1px solid rgba(189, 195, 199, 0.3);
-  border-radius: 12px;
-  font-size: 16px;
+  border-radius: 10px;
+  font-size: 14px;
   transition: all 0.3s ease;
   background: rgba(255, 255, 255, 0.8);
 }
@@ -331,29 +350,41 @@ export default {
   box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
 }
 
+.input-group input:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+
 .btn-register {
   width: 100%;
-  padding: 16px;
+  padding: 14px;
   background: #0066CC;
   color: white;
   border: none;
-  border-radius: 12px;
-  font-size: 16px;
+  border-radius: 10px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
-.btn-register:hover {
+.btn-register:hover:not(:disabled) {
   background: #0056b3;
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
 }
 
+.btn-register:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 .divider {
   display: flex;
   align-items: center;
-  margin: 25px 0;
+  margin: 15px 0;
 }
 
 .divider::before,
@@ -364,81 +395,6 @@ export default {
 }
 
 .divider span {
-  padding: 0 15px;
-  color: #7F8C8D;
-  font-size: 14px;
-}
-
-.links {
-  text-align: center;
-  margin-top: 20px;
-}
-
-.links a {
-  color: #0066CC;
-  text-decoration: none;
-  font-size: 14px;
-  transition: color 0.3s ease;
-}
-
-.links a:hover {
-  color: #0056b3;
-  text-decoration: underline;
-}
-
-.flex {
-  display: flex;
-}
-
-.items-center {
-  align-items: center;
-}
-
-.mb-6 {
-  margin-bottom: 24px;
-}
-
-.ml-2 {
-  margin-left: 8px;
-}
-
-.text-sm {
-  font-size: 14px;
-}
-
-.text-gray-600 {
-  color: #7F8C8D;
-}
-
-.text-primary {
-  color: #0066CC;
-}
-
-.font-medium {
-  font-weight: 500;
-}
-
-.grid {
-  display: grid;
-}
-
-.grid-cols-1 {
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-}
-
-.md-grid-cols-2 {
-  /* On medium screens and up */
-}
-
-.gap-4 {
-  gap: 16px;
-}
-
-.mb-4 {
-  margin-bottom: 16px;
-}
-
-.gap-3 {
-  gap: 12px;
+  padding: 0 10px;
 }
 </style>

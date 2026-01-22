@@ -92,13 +92,7 @@ button:focus-visible {
   text-align: left;
 }
 
-/* Specific component styles that override Tailwind defaults */
-.header {
-  @apply fixed top-4 left-4 right-4 rounded-xl shadow-md z-50 px-6 py-4;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(189, 195, 199, 0.3);
-}
+
 
 .gradient-bg {
   @apply bg-gradient-to-br from-background to-card;
