@@ -1,107 +1,317 @@
 <template>
   <div class="application-container">
-    <h1 class="text-2xl font-bold text-gray-800 mb-6">用章申请</h1>
-    <div class="bg-white rounded-lg shadow p-6">
-      <p class="text-gray-600">用章申请页面</p>
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold">我的申请记录</h2>
+        <el-button type="primary" @click="handleAdd">
+          <el-icon><Plus /></el-icon>
+          新增申请
+        </el-button>
+      </div>
       
-      <div class="mt-6">
-        <form class="space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">申请人</label>
-              <input 
-                type="text" 
-                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                placeholder="请输入申请人姓名"
-                readonly
-                value="当前用户"
-              />
-            </div>
-            
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">申请日期</label>
-              <input 
-                type="date" 
-                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                :value="new Date().toISOString().split('T')[0]"
-              />
-            </div>
-            
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">用章类型</label>
-              <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
-                <option>请选择用章类型</option>
-                <option>公司公章</option>
-                <option>合同专用章</option>
-                <option>财务专用章</option>
-                <option>法人章</option>
-              </select>
-            </div>
-            
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">紧急程度</label>
-              <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
-                <option>普通</option>
-                <option>紧急</option>
-                <option>特急</option>
-              </select>
-            </div>
-          </div>
-          
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">用章事由</label>
-            <textarea 
-              rows="4"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              placeholder="请详细说明用章事由..."
-            ></textarea>
-          </div>
-          
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">附件上传</label>
-            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
-              <div class="space-y-1 text-center">
-                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                  <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <div class="flex text-sm text-gray-600">
-                  <label class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500">
-                    <span>上传文件</span>
-                    <input type="file" class="sr-only" multiple>
-                  </label>
-                  <p class="pl-1">或拖拽到此处</p>
-                </div>
-                <p class="text-xs text-gray-500">PDF, DOC, XLS 最大 10MB</p>
-              </div>
-            </div>
-          </div>
-          
-          <div class="flex justify-end space-x-3">
-            <button 
-              type="button"
-              class="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+      <el-table :data="applyList" v-loading="loading" stripe style="width: 100%">
+        <el-table-column prop="applyNo" label="申请单号" min-width="150"/>
+        <el-table-column prop="title" label="申请标题" min-width="150"/>
+        <el-table-column prop="applyTypeName" label="申请类型" min-width="100"/>
+        <el-table-column prop="urgencyLevelName" label="紧急程度" min-width="100"/>
+        <el-table-column prop="statusName" label="状态" min-width="100" align="center">
+          <template #default="{ row }">
+            <el-tag :type="getStatusTagType(row.status)">
+              {{ row.statusName }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="currentNodeName" label="当前节点" min-width="120"/>
+        <el-table-column prop="applyTime" label="申请时间" min-width="160"/>
+        <el-table-column label="操作" min-width="200" fixed="right" align="center">
+          <template #default="{ row }">
+            <el-button size="small" @click="handleViewDetail(row)" type="primary" plain>
+              查看详情
+            </el-button>
+            <el-button 
+              size="small" 
+              @click="handleRevoke(row)" 
+              type="danger" 
+              plain
+              :disabled="row.status !== 1"
             >
-              保存草稿
-            </button>
-            <button 
-              type="submit"
-              class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
-              提交申请
-            </button>
-          </div>
-        </form>
+              撤销
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      
+      <div class="mt-4 flex justify-end">
+        <el-pagination
+          v-model:current-page="pagination.pageNum"
+          v-model:page-size="pagination.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          background
+        />
       </div>
     </div>
+
+    <el-dialog
+      :title="dialogTitle"
+      v-model="dialogVisible"
+      width="700px"
+      :close-on-click-modal="false"
+    >
+      <el-form
+        :model="formData"
+        :rules="formRules"
+        ref="formRef"
+        label-width="100px"
+      >
+        <el-form-item label="申请标题" prop="title">
+          <el-input v-model="formData.title" placeholder="请输入申请标题"/>
+        </el-form-item>
+        <el-form-item label="申请类型" prop="applyType">
+          <el-select v-model="formData.applyType" placeholder="请选择申请类型" style="width: 100%">
+            <el-option label="用章申请" :value="1"/>
+            <el-option label="印章申请" :value="2"/>
+            <el-option label="其他" :value="3"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="紧急程度" prop="urgencyLevel">
+          <el-select v-model="formData.urgencyLevel" placeholder="请选择紧急程度" style="width: 100%">
+            <el-option label="普通" :value="1"/>
+            <el-option label="紧急" :value="2"/>
+            <el-option label="特急" :value="3"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="申请内容" prop="content">
+          <el-input
+            v-model="formData.content"
+            type="textarea"
+            :rows="6"
+            placeholder="请详细说明用章事由..."
+          />
+        </el-form-item>
+        <el-form-item label="附件URL" prop="attachmentUrl">
+          <el-input v-model="formData.attachmentUrl" placeholder="请输入附件URL"/>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="dialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="handleSubmit">确 定</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      title="申请详情"
+      v-model="detailVisible"
+      width="800px"
+    >
+      <div v-if="currentApply">
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="申请单号">{{ currentApply.applyNo }}</el-descriptions-item>
+          <el-descriptions-item label="申请标题">{{ currentApply.title }}</el-descriptions-item>
+          <el-descriptions-item label="申请人">{{ currentApply.applicantName }}</el-descriptions-item>
+          <el-descriptions-item label="学号">{{ currentApply.applicantNo }}</el-descriptions-item>
+          <el-descriptions-item label="申请类型">{{ currentApply.applyTypeName }}</el-descriptions-item>
+          <el-descriptions-item label="紧急程度">{{ currentApply.urgencyLevelName }}</el-descriptions-item>
+          <el-descriptions-item label="状态">
+            <el-tag :type="getStatusTagType(currentApply.status)">
+              {{ currentApply.statusName }}
+            </el-tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="当前节点">{{ currentApply.currentNodeName }}</el-descriptions-item>
+          <el-descriptions-item label="申请时间" :span="2">{{ currentApply.applyTime }}</el-descriptions-item>
+          <el-descriptions-item label="完成时间" :span="2">{{ currentApply.finishTime || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="申请内容" :span="2">{{ currentApply.content }}</el-descriptions-item>
+          <el-descriptions-item label="附件" :span="2">
+            <el-link v-if="currentApply.attachmentUrl" :href="currentApply.attachmentUrl" target="_blank" type="primary">查看附件</el-link>
+            <span v-else>无</span>
+          </el-descriptions-item>
+          <el-descriptions-item v-if="currentApply.rejectReason" label="拒绝原因" :span="2">{{ currentApply.rejectReason }}</el-descriptions-item>
+        </el-descriptions>
+        
+        <div class="mt-6">
+          <h3 class="text-lg font-semibold mb-4">审批记录</h3>
+          <el-timeline>
+            <el-timeline-item
+              v-for="record in currentApply.approvalRecords"
+              :key="record.id"
+              :timestamp="record.approveTime"
+              placement="top"
+            >
+              <el-card>
+                <h4>{{ record.taskName }}</h4>
+                <p class="mt-2">审批人：{{ record.approverName }}（{{ record.approverRoleName }}）</p>
+                <p>审批结果：<el-tag :type="record.approveResult === 1 ? 'success' : 'danger'">{{ record.approveResultName }}</el-tag></p>
+                <p v-if="record.approveComment">审批意见：{{ record.approveComment }}</p>
+              </el-card>
+            </el-timeline-item>
+          </el-timeline>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-// 用章申请组件逻辑
+import {onMounted, reactive, ref} from 'vue';
+import {ElMessage} from 'element-plus';
+import {addSealApply, getMyStarted, revokeProcess} from '@/api/sealApply.js';
+import {Plus} from '@element-plus/icons-vue';
+
+const applyList = ref([]);
+const loading = ref(false);
+const dialogVisible = ref(false);
+const dialogTitle = ref('');
+const detailVisible = ref(false);
+const formRef = ref();
+const currentApply = ref(null);
+
+const pagination = reactive({
+  pageNum: 1,
+  pageSize: 10,
+  total: 0
+});
+
+const formData = reactive({
+  title: '',
+  content: '',
+  applyType: 1,
+  urgencyLevel: 1,
+  attachmentUrl: ''
+});
+
+const formRules = {
+  title: [
+    {required: true, message: '请输入申请标题', trigger: 'blur'},
+    {min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur'}
+  ],
+  content: [
+    {required: true, message: '请输入申请内容', trigger: 'blur'},
+    {min: 10, message: '至少输入10个字符', trigger: 'blur'}
+  ],
+  applyType: [
+    {required: true, message: '请选择申请类型', trigger: 'change'}
+  ],
+  urgencyLevel: [
+    {required: true, message: '请选择紧急程度', trigger: 'change'}
+  ]
+};
+
+const getStatusTagType = (status) => {
+  const map = {0: 'info', 1: 'warning', 2: 'success', 3: 'danger', 4: 'info'};
+  return map[status] || 'info';
+};
+
+const getApplyList = async () => {
+  loading.value = true;
+  try {
+    const params = {
+      pageNum: pagination.pageNum,
+      pageSize: pagination.pageSize
+    };
+
+    const response = await getMyStarted(params);
+    if (response.status === 200) {
+      applyList.value = response.data.list || [];
+      pagination.total = parseInt(response.data.total) || 0;
+    } else {
+      ElMessage.error(response.statusText || '获取申请列表失败');
+    }
+  } catch (error) {
+    console.error('获取申请列表失败:', error);
+    ElMessage.error('获取申请列表失败');
+  } finally {
+    loading.value = false;
+  }
+};
+
+const handleAdd = () => {
+  resetFormData();
+  dialogTitle.value = '新增用章申请';
+  dialogVisible.value = true;
+};
+
+const handleSubmit = () => {
+  formRef.value.validate(async (valid) => {
+    if (!valid) return;
+
+    try {
+      const response = await addSealApply(formData);
+      if (response.status === 200) {
+        if (response.data > 0) {
+          ElMessage.success('申请提交成功');
+          dialogVisible.value = false;
+          getApplyList();
+        } else {
+          ElMessage.error(response.statusText || '申请提交失败');
+        }
+      } else {
+        ElMessage.error(response.statusText || '申请提交失败');
+      }
+    } catch (error) {
+      console.error('提交申请失败:', error);
+      ElMessage.error('提交申请失败');
+    }
+  });
+};
+
+const handleViewDetail = (row) => {
+  currentApply.value = row;
+  detailVisible.value = true;
+};
+
+const handleRevoke = async (row) => {
+  try {
+    const response = await revokeProcess(row.id);
+    if (response.status === 200) {
+      ElMessage.success('撤销成功');
+      getApplyList();
+    } else {
+      ElMessage.error(response.statusText || '撤销失败');
+    }
+  } catch (error) {
+    console.error('撤销申请失败:', error);
+    ElMessage.error('撤销失败');
+  }
+};
+
+const resetFormData = () => {
+  Object.assign(formData, {
+    title: '',
+    content: '',
+    applyType: 1,
+    urgencyLevel: 1,
+    attachmentUrl: ''
+  });
+};
+
+const handleSizeChange = (val) => {
+  pagination.pageSize = val;
+  getApplyList();
+};
+
+const handleCurrentChange = (val) => {
+  pagination.pageNum = val;
+  getApplyList();
+};
+
+onMounted(() => {
+  getApplyList();
+});
 </script>
 
 <style scoped>
 .application-container {
-  /* 用章申请样式 */
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 60px);
+  padding: 20px;
+}
+
+.dialog-footer {
+  text-align: right;
 }
 </style>

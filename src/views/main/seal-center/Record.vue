@@ -1,6 +1,5 @@
 <template>
   <div class="record-container">
-    <h1 class="text-2xl font-bold text-gray-800 mb-6">用章记录</h1>
     <div class="bg-white rounded-lg shadow p-6">
       <p class="text-gray-600">用章记录页面</p>
       
