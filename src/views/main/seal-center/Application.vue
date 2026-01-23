@@ -11,6 +11,7 @@
       
       <el-table :data="applyList" v-loading="loading" stripe style="width: 100%">
         <el-table-column prop="applyNo" label="申请单号" min-width="150"/>
+        <el-table-column prop="templateName" label="流程模板" min-width="150"/>
         <el-table-column prop="sealName" label="印章名称" min-width="120"/>
         <el-table-column prop="sealCategoryName" label="印章分类" min-width="100"/>
         <el-table-column prop="sealTypeName" label="印章类型" min-width="100"/>
@@ -69,6 +70,16 @@
         ref="formRef"
         label-width="110px"
       >
+        <el-form-item label="流程模板" prop="templateId">
+          <el-select v-model="formData.templateId" placeholder="请选择流程模板" style="width: 100%">
+            <el-option
+              v-for="template in templateList"
+              :key="template.id"
+              :label="template.name"
+              :value="template.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="选择印章" prop="sealId">
           <el-select v-model="formData.sealId" placeholder="请选择印章" style="width: 100%" @change="handleSealChange">
             <el-option
@@ -206,6 +217,7 @@ import {Plus} from '@element-plus/icons-vue';
 
 const applyList = ref([]);
 const sealList = ref([]);
+const templateList = ref([]);
 const loading = ref(false);
 const dialogVisible = ref(false);
 const dialogTitle = ref('');
@@ -220,6 +232,7 @@ const pagination = reactive({
 });
 
 const formData = reactive({
+  templateId: undefined,
   sealId: undefined,
   applyReason: '',
   usageDetails: '',
@@ -244,6 +257,9 @@ const sealTypeText = computed(() => {
 });
 
 const formRules = {
+  templateId: [
+    {required: true, message: '请选择流程模板', trigger: 'change'}
+  ],
   sealId: [
     {required: true, message: '请选择印章', trigger: 'change'}
   ],
@@ -295,6 +311,22 @@ const getSealOptions = async () => {
   }
 };
 
+// 获取流程模板列表
+const getTemplateList = async () => {
+  try {
+    // 实际项目中应调用API获取模板列表
+    // 这里使用模拟数据
+    templateList.value = [
+      { id: 1, name: '用章申请流程', type: 1 },
+      { id: 2, name: '重要合同审批', type: 1 },
+      { id: 3, name: '紧急用章流程', type: 1 },
+      { id: 4, name: '印章刻制申请', type: 2 }
+    ];
+  } catch (error) {
+    console.error('获取模板列表失败:', error);
+  }
+};
+
 const handleSealChange = () => {
   const seal = sealList.value.find(s => s.id === formData.sealId);
   if (seal) {
@@ -315,6 +347,7 @@ const handleSubmit = () => {
 
     try {
       const submitData = {
+        templateId: formData.templateId,
         sealId: formData.sealId,
         applyReason: formData.applyReason,
         usageDetails: formData.usageDetails,
@@ -364,6 +397,7 @@ const handleRevoke = async (row) => {
 
 const resetFormData = () => {
   Object.assign(formData, {
+    templateId: undefined,
     sealId: undefined,
     applyReason: '',
     usageDetails: '',
@@ -385,6 +419,7 @@ const handleCurrentChange = (val) => {
 };
 
 onMounted(() => {
+  getTemplateList();
   getSealOptions();
   getApplyList();
 });

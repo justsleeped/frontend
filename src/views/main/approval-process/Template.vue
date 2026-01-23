@@ -1,140 +1,338 @@
 <template>
-  <div class="template-container">
-    <h1 class="text-2xl font-bold text-gray-800 mb-6">流程模板</h1>
-    <div class="bg-white rounded-lg shadow p-6">
-      <p class="text-gray-600">流程模板页面</p>
-      
-      <div class="mt-4">
-        <div class="flex justify-between items-center mb-4">
-          <div class="flex space-x-4">
-            <input 
-              type="text" 
-              placeholder="搜索模板..." 
-              class="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+    <div class="template-container">
+        <div class="page-header flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">流程模板管理</h1>
+            <el-button type="primary" icon="Plus" @click="handleCreateTemplate">新建模板</el-button>
+        </div>
+
+        <div v-loading="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <el-card
+                v-for="template in templateList"
+                :key="template.id"
+                class="template-card hover:shadow-lg transition-all duration-300 border-none rounded-xl overflow-hidden cursor-pointer"
+                :body-style="{ padding: '0px' }"
+                @click="handleEditTemplate(template)"
+            >
+                <div class="card-gradient h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-gray-900 truncate">{{ template.name }}</h3>
+                            <div class="flex gap-2 mt-2">
+                                <el-tag :type="template.deployed ? 'success' : 'info'" size="small" effect="plain" class="rounded-full">
+                                    {{ template.deployed ? '已部署' : '未部署' }}
+                                </el-tag>
+                                <el-tag type="warning" size="small" effect="plain" class="rounded-full">
+                                    {{ getTypeName(template.type) }}
+                                </el-tag>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <el-tooltip content="编辑" placement="top">
+                                <el-button
+                                    type="primary"
+                                    icon="Edit"
+                                    circle
+                                    plain
+                                    size="small"
+                                    @click.stop="handleEditTemplate(template)"
+                                />
+                            </el-tooltip>
+                            <el-tooltip v-if="!template.deployed" :content="template.deployed ? '已部署' : '部署'" placement="top">
+                                <el-button
+                                    type="success"
+                                    icon="Upload"
+                                    circle
+                                    plain
+                                    size="small"
+                                    @click.stop="handleDeployTemplate(template)"
+                                />
+                            </el-tooltip>
+                            <el-tooltip content="删除" placement="top">
+                                <el-button
+                                    type="danger"
+                                    icon="Delete"
+                                    circle
+                                    plain
+                                    size="small"
+                                    @click.stop="handleDeleteTemplate(template)"
+                                    :disabled="template.deployed"
+                                />
+                            </el-tooltip>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-gray-500 mb-6 line-clamp-2 h-10">{{ template.description || '暂无描述信息' }}</p>
+
+                    <div class="flex justify-between items-center text-xs text-gray-400 pt-4 border-t border-gray-100">
+                        <span>更新于: {{ formatDate(template.updateTime) }}</span>
+                        <span class="flex items-center">
+                            <el-icon class="mr-1"><User/></el-icon>
+                            {{ template.allowedInitiators?.length > 0 ? template.allowedInitiators.length + '人可发起' : '全员可发起' }}
+                        </span>
+                    </div>
+                </div>
+            </el-card>
+        </div>
+
+        <div class="mt-8 flex justify-center">
+            <el-pagination
+                v-model:current-page="pagination.pageNum"
+                v-model:page-size="pagination.pageSize"
+                :page-sizes="[9, 18, 36]"
+                :total="pagination.total"
+                layout="total, sizes, prev, pager, next"
+                @size-change="handleQuery"
+                @current-change="handleQuery"
+                background
+                class="premium-pagination"
             />
-            <select class="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
-              <option>全部类型</option>
-              <option>用章申请</option>
-              <option>印章申请</option>
-              <option>其他</option>
-            </select>
-          </div>
-          
-          <div>
-            <button class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-              新建模板
-            </button>
-          </div>
         </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div class="flex justify-between items-start mb-4">
-              <h3 class="text-lg font-medium text-gray-900">用章申请流程</h3>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                系统
-              </span>
-            </div>
-            <p class="text-sm text-gray-500 mb-4">适用于一般性用章申请，需部门经理审批</p>
-            <div class="text-xs text-gray-400 mb-4">
-              <p>审批节点：2个</p>
-              <p>平均耗时：2小时</p>
-            </div>
-            <div class="flex justify-end space-x-2">
-              <button class="text-sm text-blue-600 hover:text-blue-900">预览</button>
-              <button class="text-sm text-blue-600 hover:text-blue-900">编辑</button>
-              <button class="text-sm text-gray-400 hover:text-gray-600">删除</button>
-            </div>
-          </div>
-          
-          <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div class="flex justify-between items-start mb-4">
-              <h3 class="text-lg font-medium text-gray-900">重要合同审批</h3>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                部门
-              </span>
-            </div>
-            <p class="text-sm text-gray-500 mb-4">适用于重要合同签署，需多级审批</p>
-            <div class="text-xs text-gray-400 mb-4">
-              <p>审批节点：4个</p>
-              <p>平均耗时：1天</p>
-            </div>
-            <div class="flex justify-end space-x-2">
-              <button class="text-sm text-blue-600 hover:text-blue-900">预览</button>
-              <button class="text-sm text-blue-600 hover:text-blue-900">编辑</button>
-              <button class="text-sm text-gray-400 hover:text-gray-600">删除</button>
-            </div>
-          </div>
-          
-          <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div class="flex justify-between items-start mb-4">
-              <h3 class="text-lg font-medium text-gray-900">紧急用章流程</h3>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
-                部门
-              </span>
-            </div>
-            <p class="text-sm text-gray-500 mb-4">适用于紧急情况下的用章申请</p>
-            <div class="text-xs text-gray-400 mb-4">
-              <p>审批节点：1个</p>
-              <p>平均耗时：30分钟</p>
-            </div>
-            <div class="flex justify-end space-x-2">
-              <button class="text-sm text-blue-600 hover:text-blue-900">预览</button>
-              <button class="text-sm text-blue-600 hover:text-blue-900">编辑</button>
-              <button class="text-sm text-gray-400 hover:text-gray-600">删除</button>
-            </div>
-          </div>
-          
-          <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-            <div class="flex justify-between items-start mb-4">
-              <h3 class="text-lg font-medium text-gray-900">印章刻制申请</h3>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
-                系统
-              </span>
-            </div>
-            <p class="text-sm text-gray-500 mb-4">用于申请刻制新的印章</p>
-            <div class="text-xs text-gray-400 mb-4">
-              <p>审批节点：3个</p>
-              <p>平均耗时：3天</p>
-            </div>
-            <div class="flex justify-end space-x-2">
-              <button class="text-sm text-blue-600 hover:text-blue-900">预览</button>
-              <button class="text-sm text-blue-600 hover:text-blue-900">编辑</button>
-              <button class="text-sm text-gray-400 hover:text-gray-600">删除</button>
-            </div>
-          </div>
-        </div>
-        
-        <div class="mt-6 flex items-center justify-between">
-          <div class="text-sm text-gray-700">
-            显示第 <span class="font-medium">1</span> 到 <span class="font-medium">8</span> 项，共 <span class="font-medium">15</span> 项
-          </div>
-          <div class="flex space-x-2">
-            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
-              上一页
-            </button>
-            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-blue-50 hover:bg-blue-100">
-              1
-            </button>
-            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
-              2
-            </button>
-            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
-              下一页
-            </button>
-          </div>
-        </div>
-      </div>
+
+        <el-dialog
+            v-model="bpmnEditorVisible"
+            fullscreen
+            :show-close="false"
+            class="designer-dialog"
+            destroy-on-close
+        >
+            <template #header>
+                <div class="designer-header flex justify-between items-center px-6 py-3 bg-white border-b border-gray-200">
+                    <div class="flex items-center">
+                        <h2 class="text-lg font-bold text-gray-800">
+                            {{ currentTemplate?.id ? '编辑流程模板' : '创建新流程模板' }}
+                            <span v-if="currentTemplate?.name" class="ml-2 text-gray-400 font-normal">| {{ currentTemplate.name }}</span>
+                        </h2>
+                    </div>
+                    <div class="flex space-x-3">
+                        <el-button @click="handleCancelEdit">取消</el-button>
+                    </div>
+                </div>
+            </template>
+
+            <BpmnModeler
+                ref="refNode"
+                :xml="xml"
+                :users="users"
+                :groups="groups"
+                :categorys="categorys"
+                :template="currentTemplate"
+                :is-view="false"
+                @save="save"
+                @cancel="handleCancelEdit"
+            />
+        </el-dialog>
     </div>
-  </div>
 </template>
 
 <script setup>
-// 流程模板组件逻辑
+import {ref, reactive, onMounted} from 'vue';
+import {ElMessage, ElMessageBox} from 'element-plus';
+import {User} from '@element-plus/icons-vue';
+import BpmnModeler from "@/components/BpmnModeler.vue";
+
+import {
+    getWorkflowTemplatePage,
+    addWorkflowTemplate,
+    updateWorkflowTemplate,
+    deployWorkflowTemplate,
+    deleteWorkflowTemplate,
+    getRoleList,
+    getUserList
+} from '@/api/workflowTemplate.js';
+
+const loading = ref(false);
+const templateList = ref([]);
+const pagination = reactive({pageNum: 1, pageSize: 9, total: 0});
+const queryParams = reactive({name: '', type: ''});
+
+const bpmnEditorVisible = ref(false);
+const currentTemplate = ref(null);
+const xml = ref('');
+const users = ref([]);
+const groups = ref([]);
+const categorys = ref([]);
+
+onMounted(() => {
+    fetchData();
+    fetchBaseData();
+});
+
+const fetchData = async () => {
+    loading.value = true;
+    try {
+        const res = await getWorkflowTemplatePage({
+            ...queryParams,
+            pageNum: pagination.pageNum,
+            pageSize: pagination.pageSize
+        });
+        if (res.status === 200) {
+            templateList.value = res.data.list || [];
+            pagination.total = parseInt(res.data.total) || 0;
+        }
+    } catch (err) {
+        ElMessage.error('加载模板列表失败');
+    } finally {
+        loading.value = false;
+    }
+};
+
+const fetchBaseData = async () => {
+    try {
+        const [rolesRes, usersRes] = await Promise.all([getRoleList(), getUserList()]);
+
+        if (rolesRes.status === 200) {
+            groups.value = (rolesRes.data || []).map(role => ({
+                name: role.name,
+                id: String(role.id)
+            }));
+        }
+
+        if (usersRes.status === 200) {
+            users.value = (usersRes.data || []).map(user => ({
+                name: user.realName || user.username,
+                id: String(user.id)
+            }));
+        }
+
+        categorys.value = [
+            {name: '用章申请', id: '1'},
+            {name: '印章申请', id: '2'},
+            {name: '其他', id: '3'}
+        ];
+    } catch (err) {
+        console.error('获取基础数据失败', err);
+    }
+};
+
+const handleQuery = () => {
+    pagination.pageNum = 1;
+    fetchData();
+};
+
+const handleCreateTemplate = () => {
+    currentTemplate.value = {
+        name: '新建流程',
+        processKey: 'process_' + Date.now(),
+        type: 1,
+        description: '',
+        bpmnXml: '',
+        allowedInitiators: []
+    };
+    xml.value = '';
+    bpmnEditorVisible.value = true;
+};
+
+const handleEditTemplate = (template) => {
+    currentTemplate.value = JSON.parse(JSON.stringify(template));
+    xml.value = template.bpmnXml || '';
+    bpmnEditorVisible.value = true;
+};
+
+const save = async (data) => {
+    try {
+        const {process, xml: savedXml, svg, template} = data;
+
+        currentTemplate.value.bpmnXml = savedXml;
+        currentTemplate.value.processKey = process.id;
+        currentTemplate.value.name = template.name || process.name || currentTemplate.value.name;
+        currentTemplate.value.type = template.type || currentTemplate.value.type;
+        currentTemplate.value.description = template.description || currentTemplate.value.description;
+        currentTemplate.value.allowedInitiators = template.allowedInitiators || currentTemplate.value.allowedInitiators;
+
+        let res;
+        if (currentTemplate.value.id) {
+            res = await updateWorkflowTemplate(currentTemplate.value.id, currentTemplate.value);
+        } else {
+            res = await addWorkflowTemplate(currentTemplate.value);
+        }
+
+        if (res.status === 200) {
+            ElMessage.success('保存成功');
+            bpmnEditorVisible.value = false;
+            fetchData();
+        }
+    } catch (err) {
+        ElMessage.error('保存失败');
+    }
+};
+
+const handleCancelEdit = () => {
+    ElMessageBox.confirm('未保存的更改将丢失，确定退出编辑吗？', '提示', {
+        type: 'warning'
+    }).then(() => {
+        bpmnEditorVisible.value = false;
+    }).catch(() => {});
+};
+
+const handleDeployTemplate = async (template) => {
+    try {
+        await ElMessageBox.confirm('部署后此版本将作为对应业务流程的执行标准，确定部署吗？', '流程部署', {
+            type: 'info',
+            confirmButtonText: '立即部署'
+        });
+        const res = await deployWorkflowTemplate(template.id);
+        if (res.status === 200) {
+            ElMessage.success('流程部署成功');
+            fetchData();
+        }
+    } catch (err) {
+        if (err !== 'cancel') ElMessage.error('部署失败');
+    }
+};
+
+const handleDeleteTemplate = async (template) => {
+    try {
+        await ElMessageBox.confirm('删除后不可恢复，确定删除吗？', '警告', {type: 'error'});
+        const res = await deleteWorkflowTemplate(template.id);
+        if (res.status === 200) {
+            ElMessage.success('删除成功');
+            fetchData();
+        }
+    } catch (err) {}
+};
+
+const getTypeName = (type) => {
+    const map = {1: '用章申请', 2: '印章申请', 3: '其他申请'};
+    return map[type] || '未知';
+};
+
+const formatDate = (date) => {
+    if (!date) return '-';
+    return new Date(date).toLocaleString();
+};
 </script>
 
 <style scoped>
 .template-container {
-  /* 流程模板样式 */
+    padding: 30px;
+    background-color: #f8fafc;
+    min-height: calc(100vh - 64px);
+}
+
+.template-card {
+    transition: transform 0.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+}
+
+.template-card:hover {
+    transform: translateY(-4px);
+}
+
+.designer-dialog :deep(.el-dialog__header) {
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.designer-dialog :deep(.el-dialog__body) {
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.premium-pagination :deep(.el-pagination.is-background .el-pager li:not(.is-disabled).is-active) {
+    background-color: #6366f1;
 }
 </style>

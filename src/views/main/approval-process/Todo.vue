@@ -149,9 +149,14 @@
           <el-descriptions-item v-if="currentApply.rejectReason" label="拒绝原因" :span="2">{{ currentApply.rejectReason }}</el-descriptions-item>
         </el-descriptions>
         
+        <div class="mt-6" v-loading="detailLoading">
+          <h3 class="text-lg font-semibold mb-4">流程进度</h3>
+          <ProcessFlowTree :nodes="currentApply.processNodes" />
+        </div>
+
         <div class="mt-6">
           <h3 class="text-lg font-semibold mb-4">审批记录</h3>
-          <el-timeline>
+          <el-timeline v-if="currentApply.approvalRecords && currentApply.approvalRecords.length > 0">
             <el-timeline-item
               v-for="record in currentApply.approvalRecords"
               :key="record.id"
@@ -166,9 +171,11 @@
               </el-card>
             </el-timeline-item>
           </el-timeline>
+          <div v-else class="text-gray-400 text-center py-4">暂无审批记录</div>
         </div>
       </div>
     </el-dialog>
+
 
     <el-dialog
       title="审批"
@@ -219,15 +226,18 @@
 <script setup>
 import {onMounted, reactive, ref} from 'vue';
 import {ElMessage} from 'element-plus';
-import {getTodoTasks, approveTask} from '@/api/sealApply.js';
+import {getTodoTasks, approveTask, getProcessDetail} from '@/api/sealApply.js';
 import {Search, Check} from '@element-plus/icons-vue';
+import ProcessFlowTree from '@/components/ProcessFlowTree.vue';
 
 const todoList = ref([]);
 const loading = ref(false);
 const detailVisible = ref(false);
+const detailLoading = ref(false);
 const approveVisible = ref(false);
 const approveFormRef = ref();
 const currentApply = ref(null);
+
 
 const pagination = reactive({
   pageNum:1,
@@ -315,10 +325,25 @@ const handleCurrentChange = (val) => {
   getTodoList();
 };
 
-const handleViewDetail = (row) => {
+const handleViewDetail = async (row) => {
   currentApply.value = row;
   detailVisible.value = true;
+  
+  if (row.processInstanceId) {
+    detailLoading.value = true;
+    try {
+      const response = await getProcessDetail(row.processInstanceId);
+      if (response.status === 200) {
+        currentApply.value = response.data;
+      }
+    } catch (error) {
+      console.error('获取流程详情失败:', error);
+    } finally {
+      detailLoading.value = false;
+    }
+  }
 };
+
 
 const handleApprove = (row) => {
   currentApply.value = row;
