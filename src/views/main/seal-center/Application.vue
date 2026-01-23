@@ -11,8 +11,9 @@
       
       <el-table :data="applyList" v-loading="loading" stripe style="width: 100%">
         <el-table-column prop="applyNo" label="申请单号" min-width="150"/>
-        <el-table-column prop="title" label="申请标题" min-width="150"/>
-        <el-table-column prop="applyTypeName" label="申请类型" min-width="100"/>
+        <el-table-column prop="sealName" label="印章名称" min-width="120"/>
+        <el-table-column prop="sealCategoryName" label="印章分类" min-width="100"/>
+        <el-table-column prop="sealTypeName" label="印章类型" min-width="100"/>
         <el-table-column prop="urgencyLevelName" label="紧急程度" min-width="100"/>
         <el-table-column prop="statusName" label="状态" min-width="100" align="center">
           <template #default="{ row }">
@@ -22,6 +23,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="currentNodeName" label="当前节点" min-width="120"/>
+        <el-table-column prop="currentApproverName" label="当前审批人" min-width="120"/>
         <el-table-column prop="applyTime" label="申请时间" min-width="160"/>
         <el-table-column label="操作" min-width="200" fixed="right" align="center">
           <template #default="{ row }">
@@ -65,17 +67,59 @@
         :model="formData"
         :rules="formRules"
         ref="formRef"
-        label-width="100px"
+        label-width="110px"
       >
-        <el-form-item label="申请标题" prop="title">
-          <el-input v-model="formData.title" placeholder="请输入申请标题"/>
-        </el-form-item>
-        <el-form-item label="申请类型" prop="applyType">
-          <el-select v-model="formData.applyType" placeholder="请选择申请类型" style="width: 100%">
-            <el-option label="用章申请" :value="1"/>
-            <el-option label="印章申请" :value="2"/>
-            <el-option label="其他" :value="3"/>
+        <el-form-item label="选择印章" prop="sealId">
+          <el-select v-model="formData.sealId" placeholder="请选择印章" style="width: 100%" @change="handleSealChange">
+            <el-option
+              v-for="seal in sealList"
+              :key="seal.id"
+              :label="`${seal.name}`"
+              :value="seal.id"
+            />
           </el-select>
+        </el-form-item>
+        <el-form-item label="印章分类" prop="sealCategory">
+          <el-input v-model="sealCategoryText" disabled />
+        </el-form-item>
+        <el-form-item label="印章类型" prop="sealType">
+          <el-input v-model="sealTypeText" disabled />
+        </el-form-item>
+        <el-form-item label="申请事由" prop="applyReason">
+          <el-input
+            v-model="formData.applyReason"
+            type="textarea"
+            :rows="3"
+            placeholder="请详细说明用章事由..."
+          />
+        </el-form-item>
+        <el-form-item label="具体用途说明" prop="usageDetails">
+          <el-input
+            v-model="formData.usageDetails"
+            type="textarea"
+            :rows="3"
+            placeholder="请说明具体用途..."
+          />
+        </el-form-item>
+        <el-form-item label="申请日期" prop="applyDate">
+          <el-date-picker
+            v-model="formData.applyDate"
+            type="date"
+            placeholder="选择申请日期"
+            style="width: 100%"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+          />
+        </el-form-item>
+        <el-form-item label="预计使用时间" prop="expectedUseDate">
+          <el-date-picker
+            v-model="formData.expectedUseDate"
+            type="datetime"
+            placeholder="选择预计使用时间"
+            style="width: 100%"
+            format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DDTHH:mm:ss"
+          />
         </el-form-item>
         <el-form-item label="紧急程度" prop="urgencyLevel">
           <el-select v-model="formData.urgencyLevel" placeholder="请选择紧急程度" style="width: 100%">
@@ -83,14 +127,6 @@
             <el-option label="紧急" :value="2"/>
             <el-option label="特急" :value="3"/>
           </el-select>
-        </el-form-item>
-        <el-form-item label="申请内容" prop="content">
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            :rows="6"
-            placeholder="请详细说明用章事由..."
-          />
         </el-form-item>
         <el-form-item label="附件URL" prop="attachmentUrl">
           <el-input v-model="formData.attachmentUrl" placeholder="请输入附件URL"/>
@@ -107,15 +143,16 @@
     <el-dialog
       title="申请详情"
       v-model="detailVisible"
-      width="800px"
+      width="900px"
     >
       <div v-if="currentApply">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="申请单号">{{ currentApply.applyNo }}</el-descriptions-item>
-          <el-descriptions-item label="申请标题">{{ currentApply.title }}</el-descriptions-item>
+          <el-descriptions-item label="印章名称">{{ currentApply.sealName }}</el-descriptions-item>
+          <el-descriptions-item label="印章分类">{{ currentApply.sealCategoryName }}</el-descriptions-item>
+          <el-descriptions-item label="印章类型">{{ currentApply.sealTypeName }}</el-descriptions-item>
           <el-descriptions-item label="申请人">{{ currentApply.applicantName }}</el-descriptions-item>
           <el-descriptions-item label="学号">{{ currentApply.applicantNo }}</el-descriptions-item>
-          <el-descriptions-item label="申请类型">{{ currentApply.applyTypeName }}</el-descriptions-item>
           <el-descriptions-item label="紧急程度">{{ currentApply.urgencyLevelName }}</el-descriptions-item>
           <el-descriptions-item label="状态">
             <el-tag :type="getStatusTagType(currentApply.status)">
@@ -123,9 +160,13 @@
             </el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="当前节点">{{ currentApply.currentNodeName }}</el-descriptions-item>
+          <el-descriptions-item label="当前审批人">{{ currentApply.currentApproverName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="申请时间" :span="2">{{ currentApply.applyTime }}</el-descriptions-item>
+          <el-descriptions-item label="申请日期" :span="2">{{ currentApply.applyDate || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="预计使用时间" :span="2">{{ currentApply.expectedUseDate || '-' }}</el-descriptions-item>
           <el-descriptions-item label="完成时间" :span="2">{{ currentApply.finishTime || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="申请内容" :span="2">{{ currentApply.content }}</el-descriptions-item>
+          <el-descriptions-item label="申请事由" :span="2">{{ currentApply.applyReason }}</el-descriptions-item>
+          <el-descriptions-item label="具体用途说明" :span="2">{{ currentApply.usageDetails || '-' }}</el-descriptions-item>
           <el-descriptions-item label="附件" :span="2">
             <el-link v-if="currentApply.attachmentUrl" :href="currentApply.attachmentUrl" target="_blank" type="primary">查看附件</el-link>
             <span v-else>无</span>
@@ -157,12 +198,14 @@
 </template>
 
 <script setup>
-import {onMounted, reactive, ref} from 'vue';
+import {onMounted, reactive, ref, computed} from 'vue';
 import {ElMessage} from 'element-plus';
 import {addSealApply, getMyStarted, revokeProcess} from '@/api/sealApply.js';
+import {getSealList} from '@/api/seal.js';
 import {Plus} from '@element-plus/icons-vue';
 
 const applyList = ref([]);
+const sealList = ref([]);
 const loading = ref(false);
 const dialogVisible = ref(false);
 const dialogTitle = ref('');
@@ -171,30 +214,42 @@ const formRef = ref();
 const currentApply = ref(null);
 
 const pagination = reactive({
-  pageNum: 1,
+  pageNum:1,
   pageSize: 10,
   total: 0
 });
 
 const formData = reactive({
-  title: '',
-  content: '',
-  applyType: 1,
+  sealId: undefined,
+  applyReason: '',
+  usageDetails: '',
+  applyDate: '',
+  expectedUseDate: '',
   urgencyLevel: 1,
   attachmentUrl: ''
 });
 
+const sealCategoryText = computed(() => {
+  if (!formData.sealId) return '';
+  const seal = sealList.value.find(s => s.id === formData.sealId);
+  if (!seal) return '';
+  return seal.category === 1 ? '院章' : '党章';
+});
+
+const sealTypeText = computed(() => {
+  if (!formData.sealId) return '';
+  const seal = sealList.value.find(s => s.id === formData.sealId);
+  if (!seal) return '';
+  return seal.sealType === 1 ? '物理章' : '电子章';
+});
+
 const formRules = {
-  title: [
-    {required: true, message: '请输入申请标题', trigger: 'blur'},
-    {min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur'}
+  sealId: [
+    {required: true, message: '请选择印章', trigger: 'change'}
   ],
-  content: [
-    {required: true, message: '请输入申请内容', trigger: 'blur'},
-    {min: 10, message: '至少输入10个字符', trigger: 'blur'}
-  ],
-  applyType: [
-    {required: true, message: '请选择申请类型', trigger: 'change'}
+  applyReason: [
+    {required: true, message: '请输入申请事由', trigger: 'blur'},
+    {min: 5, message: '至少输入5个字符', trigger: 'blur'}
   ],
   urgencyLevel: [
     {required: true, message: '请选择紧急程度', trigger: 'change'}
@@ -229,9 +284,28 @@ const getApplyList = async () => {
   }
 };
 
+const getSealOptions = async () => {
+  try {
+    const response = await getSealList();
+    if (response.status === 200) {
+      sealList.value = response.data || [];
+    }
+  } catch (error) {
+    console.error('获取印章列表失败:', error);
+  }
+};
+
+const handleSealChange = () => {
+  const seal = sealList.value.find(s => s.id === formData.sealId);
+  if (seal) {
+    formData.sealCategory = seal.category;
+    formData.sealType = seal.sealType;
+  }
+};
+
 const handleAdd = () => {
   resetFormData();
-  dialogTitle.value = '新增用章申请';
+  dialogTitle.value = '新增印章使用申请';
   dialogVisible.value = true;
 };
 
@@ -240,7 +314,16 @@ const handleSubmit = () => {
     if (!valid) return;
 
     try {
-      const response = await addSealApply(formData);
+      const submitData = {
+        sealId: formData.sealId,
+        applyReason: formData.applyReason,
+        usageDetails: formData.usageDetails,
+        applyDate: formData.applyDate,
+        expectedUseDate: formData.expectedUseDate,
+        urgencyLevel: formData.urgencyLevel,
+        attachmentUrl: formData.attachmentUrl
+      };
+      const response = await addSealApply(submitData);
       if (response.status === 200) {
         if (response.data > 0) {
           ElMessage.success('申请提交成功');
@@ -281,9 +364,11 @@ const handleRevoke = async (row) => {
 
 const resetFormData = () => {
   Object.assign(formData, {
-    title: '',
-    content: '',
-    applyType: 1,
+    sealId: undefined,
+    applyReason: '',
+    usageDetails: '',
+    applyDate: '',
+    expectedUseDate: '',
     urgencyLevel: 1,
     attachmentUrl: ''
   });
@@ -300,6 +385,7 @@ const handleCurrentChange = (val) => {
 };
 
 onMounted(() => {
+  getSealOptions();
   getApplyList();
 });
 </script>

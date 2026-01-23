@@ -5,26 +5,25 @@
     <div class="mb-4 bg-white p-4 rounded shadow">
       <el-form :inline="true" :model="queryParams" class="flex items-center justify-center w-full">
         <div class="flex items-center justify-center space-x-4">
-          <el-form-item label="申请标题" label-width="80px" class="mb-0">
+          <el-form-item label="印章名称" label-width="80px" class="mb-0">
             <el-input
-              v-model="queryParams.title"
-              placeholder="请输入申请标题"
+              v-model="queryParams.sealName"
+              placeholder="请输入印章名称"
               clearable
               @keyup.enter="handleQuery"
               style="width: 150px;"
             />
           </el-form-item>
           
-          <el-form-item label="申请类型" label-width="80px" class="mb-0">
+          <el-form-item label="印章分类" label-width="80px" class="mb-0">
             <el-select
-              v-model="queryParams.applyType"
-              placeholder="选择类型"
+              v-model="queryParams.sealCategory"
+              placeholder="选择分类"
               clearable
               style="width: 120px;"
             >
-              <el-option label="用章申请" :value="1"/>
-              <el-option label="印章申请" :value="2"/>
-              <el-option label="其他" :value="3"/>
+              <el-option label="院章" :value="1"/>
+              <el-option label="党章" :value="2"/>
             </el-select>
           </el-form-item>
           
@@ -67,9 +66,10 @@
           </template>
         </el-table-column>
         <el-table-column prop="applyNo" label="申请单号" min-width="150"/>
-        <el-table-column prop="title" label="申请标题" min-width="150"/>
+        <el-table-column prop="sealName" label="印章名称" min-width="120"/>
+        <el-table-column prop="sealCategoryName" label="印章分类" min-width="100"/>
+        <el-table-column prop="sealTypeName" label="印章类型" min-width="100"/>
         <el-table-column prop="applicantName" label="申请人" min-width="100"/>
-        <el-table-column prop="applyTypeName" label="申请类型" min-width="100"/>
         <el-table-column prop="urgencyLevelName" label="紧急程度" min-width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="getUrgencyTagType(row.urgencyLevel)">
@@ -118,15 +118,16 @@
     <el-dialog
       title="申请详情"
       v-model="detailVisible"
-      width="800px"
+      width="900px"
     >
       <div v-if="currentApply">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="申请单号">{{ currentApply.applyNo }}</el-descriptions-item>
-          <el-descriptions-item label="申请标题">{{ currentApply.title }}</el-descriptions-item>
+          <el-descriptions-item label="印章名称">{{ currentApply.sealName }}</el-descriptions-item>
+          <el-descriptions-item label="印章分类">{{ currentApply.sealCategoryName }}</el-descriptions-item>
+          <el-descriptions-item label="印章类型">{{ currentApply.sealTypeName }}</el-descriptions-item>
           <el-descriptions-item label="申请人">{{ currentApply.applicantName }}</el-descriptions-item>
           <el-descriptions-item label="学号">{{ currentApply.applicantNo }}</el-descriptions-item>
-          <el-descriptions-item label="申请类型">{{ currentApply.applyTypeName }}</el-descriptions-item>
           <el-descriptions-item label="紧急程度">{{ currentApply.urgencyLevelName }}</el-descriptions-item>
           <el-descriptions-item label="状态">
             <el-tag :type="getStatusTagType(currentApply.status)">
@@ -134,9 +135,13 @@
             </el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="当前节点">{{ currentApply.currentNodeName }}</el-descriptions-item>
+          <el-descriptions-item label="当前审批人">{{ currentApply.currentApproverName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="申请时间" :span="2">{{ currentApply.applyTime }}</el-descriptions-item>
+          <el-descriptions-item label="申请日期" :span="2">{{ currentApply.applyDate || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="预计使用时间" :span="2">{{ currentApply.expectedUseDate || '-' }}</el-descriptions-item>
           <el-descriptions-item label="完成时间" :span="2">{{ currentApply.finishTime || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="申请内容" :span="2">{{ currentApply.content }}</el-descriptions-item>
+          <el-descriptions-item label="申请事由" :span="2">{{ currentApply.applyReason }}</el-descriptions-item>
+          <el-descriptions-item label="具体用途说明" :span="2">{{ currentApply.usageDetails || '-' }}</el-descriptions-item>
           <el-descriptions-item label="附件" :span="2">
             <el-link v-if="currentApply.attachmentUrl" :href="currentApply.attachmentUrl" target="_blank" type="primary">查看附件</el-link>
             <span v-else>无</span>
@@ -180,8 +185,11 @@
         <el-form-item label="申请单号">
           <span>{{ currentApply?.applyNo }}</span>
         </el-form-item>
-        <el-form-item label="申请标题">
-          <span>{{ currentApply?.title }}</span>
+        <el-form-item label="印章名称">
+          <span>{{ currentApply?.sealName }}</span>
+        </el-form-item>
+        <el-form-item label="申请事由">
+          <span>{{ currentApply?.applyReason }}</span>
         </el-form-item>
         <el-form-item label="审批结果" prop="approveResult">
           <el-radio-group v-model="approveForm.approveResult">
@@ -222,14 +230,14 @@ const approveFormRef = ref();
 const currentApply = ref(null);
 
 const pagination = reactive({
-  pageNum: 1,
+  pageNum:1,
   pageSize: 10,
   total: 0
 });
 
 const queryParams = reactive({
-  title: '',
-  applyType: '',
+  sealName: '',
+  sealCategory: '',
   status: ''
 });
 
@@ -290,8 +298,8 @@ const handleQuery = () => {
 
 const handleResetQuery = () => {
   Object.assign(queryParams, {
-    title: '',
-    applyType: '',
+    sealName: '',
+    sealCategory: '',
     status: ''
   });
   handleQuery();

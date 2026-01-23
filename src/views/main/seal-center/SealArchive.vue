@@ -3,16 +3,6 @@
     <div class="mb-4 bg-white p-4 rounded shadow">
       <el-form :inline="true" :model="queryParams" class="flex items-center justify-center w-full">
         <div class="flex items-center justify-center space-x-4">
-          <el-form-item label="印章编码" label-width="80px" class="mb-0">
-            <el-input
-              v-model="queryParams.code"
-              placeholder="请输入印章编码"
-              clearable
-              @keyup.enter="handleQuery"
-              style="width: 150px;"
-            />
-          </el-form-item>
-          
           <el-form-item label="印章名称" label-width="80px" class="mb-0">
             <el-input
               v-model="queryParams.name"
@@ -23,17 +13,39 @@
             />
           </el-form-item>
           
+          <el-form-item label="所属分类" label-width="80px" class="mb-0">
+            <el-select
+              v-model="queryParams.category"
+              placeholder="选择分类"
+              clearable
+              style="width: 120px;"
+            >
+              <el-option label="院章" :value="1"/>
+              <el-option label="党章" :value="2"/>
+            </el-select>
+          </el-form-item>
+          
+          <el-form-item label="印章类型" label-width="80px" class="mb-0">
+            <el-select
+              v-model="queryParams.sealType"
+              placeholder="选择类型"
+              clearable
+              style="width: 120px;"
+            >
+              <el-option label="物理章" :value="1"/>
+              <el-option label="电子章" :value="2"/>
+            </el-select>
+          </el-form-item>
+          
           <el-form-item label="状态" label-width="50px" class="mb-0">
             <el-select
               v-model="queryParams.status"
               placeholder="选择状态"
               clearable
-              style="width: 120px;"
+              style="width: 100px;"
             >
               <el-option label="启用" :value="1"/>
               <el-option label="停用" :value="0"/>
-              <el-option label="损坏" :value="2"/>
-              <el-option label="丢失" :value="3"/>
             </el-select>
           </el-form-item>
           
@@ -75,20 +87,25 @@
         </el-table-column>
         <el-table-column prop="code" label="印章编码" min-width="120"/>
         <el-table-column prop="name" label="印章名称" min-width="120"/>
-        <el-table-column prop="categoryName" label="分类" min-width="100"/>
+        <el-table-column prop="category" label="所属分类" min-width="100" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.category === 1 ? 'primary' : 'success'">
+              {{ row.category === 1 ? '院章' : '党章' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="sealType" label="印章类型" min-width="100" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.sealType === 1 ? 'warning' : 'info'">
+              {{ row.sealType === 1 ? '物理章' : '电子章' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="storageLocation" label="存放位置" min-width="120"/>
-        <el-table-column prop="custodyUserName" label="保管人" min-width="100"/>
         <el-table-column prop="status" label="状态" min-width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="getStatusTagType(row.status)">
               {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="isArchived" label="归档状态" min-width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="row.isArchived === 1 ? 'success' : 'info'">
-              {{ row.isArchived === 1 ? '已归档' : '未归档' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -151,14 +168,20 @@
         <el-form-item label="印章名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入印章名称"/>
         </el-form-item>
-        <el-form-item label="所属分类" prop="categoryId">
-          <el-input v-model="formData.categoryId" placeholder="请输入所属分类ID"/>
+        <el-form-item label="所属分类" prop="category">
+          <el-select v-model="formData.category" placeholder="请选择所属分类" style="width: 100%">
+            <el-option label="院章" :value="1"/>
+            <el-option label="党章" :value="2"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="印章类型" prop="sealType">
+          <el-select v-model="formData.sealType" placeholder="请选择印章类型" style="width: 100%">
+            <el-option label="物理章" :value="1"/>
+            <el-option label="电子章" :value="2"/>
+          </el-select>
         </el-form-item>
         <el-form-item label="存放位置" prop="storageLocation">
           <el-input v-model="formData.storageLocation" placeholder="请输入存放位置"/>
-        </el-form-item>
-        <el-form-item label="保管人ID" prop="custodyUserId">
-          <el-input v-model="formData.custodyUserId" placeholder="请输入保管人ID"/>
         </el-form-item>
         <el-form-item label="印章描述" prop="description">
           <el-input
@@ -175,18 +198,7 @@
           <el-select v-model="formData.status" placeholder="请选择状态" style="width: 100%">
             <el-option label="启用" :value="1"/>
             <el-option label="停用" :value="0"/>
-            <el-option label="损坏" :value="2"/>
-            <el-option label="丢失" :value="3"/>
           </el-select>
-        </el-form-item>
-        <el-form-item label="归档状态" prop="isArchived">
-          <el-switch
-            v-model="formData.isArchived"
-            :active-value="1"
-            :inactive-value="0"
-            active-text="已归档"
-            inactive-text="未归档"
-          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -219,22 +231,22 @@ const pagination = reactive({
 });
 
 const queryParams = reactive({
-  code: '',
   name: '',
-  status: ''
+  category: undefined,
+  status: '',
+  sealType: undefined
 });
 
 const formData = reactive({
   id: undefined,
   code: '',
   name: '',
-  categoryId: undefined,
+  category: undefined,
+  sealType: undefined,
   description: '',
   imageUrl: '',
   storageLocation: '',
-  custodyUserId: undefined,
-  status: 1,
-  isArchived: 0
+  status: 1
 });
 
 const formRules = {
@@ -246,27 +258,24 @@ const formRules = {
     {required: true, message: '请输入印章名称', trigger: 'blur'},
     {min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur'}
   ],
-  categoryId: [
-    {required: true, message: '请输入所属分类ID', trigger: 'blur'}
+  category: [
+    {required: true, message: '请选择所属分类', trigger: 'change'}
   ],
-  custodyUserId: [
-    {required: true, message: '请输入保管人ID', trigger: 'blur'}
+  sealType: [
+    {required: true, message: '请选择印章类型', trigger: 'change'}
   ],
   status: [
     {required: true, message: '请选择状态', trigger: 'change'}
-  ],
-  isArchived: [
-    {required: true, message: '请选择归档状态', trigger: 'change'}
   ]
 };
 
 const getStatusTagType = (status) => {
-  const map = {0: 'info', 1: 'success', 2: 'warning', 3: 'danger'};
+  const map = {0: 'info', 1: 'success'};
   return map[status] || 'info';
 };
 
 const getStatusText = (status) => {
-  const map = {0: '停用', 1: '启用', 2: '损坏', 3: '丢失'};
+  const map = {0: '停用', 1: '启用'};
   return map[status] || '未知';
 };
 
@@ -301,9 +310,10 @@ const handleQuery = () => {
 
 const handleResetQuery = () => {
   Object.assign(queryParams, {
-    code: '',
     name: '',
-    status: ''
+    category: undefined,
+    status: '',
+    sealType: undefined
   });
   handleQuery();
 };
@@ -328,7 +338,8 @@ const handleEdit = (row) => {
   resetFormData();
   Object.assign(formData, {...row});
   formData.status = Number(formData.status);
-  formData.isArchived = Number(formData.isArchived);
+  formData.category = Number(formData.category);
+  formData.sealType = Number(formData.sealType);
   dialogTitle.value = '编辑印章';
   dialogVisible.value = true;
 };
@@ -383,13 +394,12 @@ const resetFormData = () => {
     id: undefined,
     code: '',
     name: '',
-    categoryId: undefined,
+    category: undefined,
+    sealType: undefined,
     description: '',
     imageUrl: '',
     storageLocation: '',
-    custodyUserId: undefined,
-    status: 1,
-    isArchived: 0
+    status: 1
   });
 };
 
