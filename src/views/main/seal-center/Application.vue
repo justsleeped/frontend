@@ -11,7 +11,7 @@
       
       <el-table :data="applyList" v-loading="loading" stripe style="width: 100%">
         <el-table-column prop="applyNo" label="申请单号" min-width="150"/>
-        <el-table-column prop="templateName" label="流程模板" min-width="150"/>
+        <el-table-column prop="processName" label="流程模板" min-width="150"/>
         <el-table-column prop="sealName" label="印章名称" min-width="120"/>
         <el-table-column prop="sealCategoryName" label="印章分类" min-width="100"/>
         <el-table-column prop="sealTypeName" label="印章类型" min-width="100"/>
@@ -213,6 +213,7 @@ import {onMounted, reactive, ref, computed} from 'vue';
 import {ElMessage} from 'element-plus';
 import {addSealApply, getMyStarted, revokeProcess} from '@/api/sealApply.js';
 import {getSealList} from '@/api/seal.js';
+import {getWorkflowTemplatePage} from '@/api/workflowTemplate.js';
 import {Plus} from '@element-plus/icons-vue';
 
 const applyList = ref([]);
@@ -314,14 +315,15 @@ const getSealOptions = async () => {
 // 获取流程模板列表
 const getTemplateList = async () => {
   try {
-    // 实际项目中应调用API获取模板列表
-    // 这里使用模拟数据
-    templateList.value = [
-      { id: 1, name: '用章申请流程', type: 1 },
-      { id: 2, name: '重要合同审批', type: 1 },
-      { id: 3, name: '紧急用章流程', type: 1 },
-      { id: 4, name: '印章刻制申请', type: 2 }
-    ];
+    const response = await getWorkflowTemplatePage({
+      pageNum: 1,
+      pageSize: 100,
+      deployed: 1,
+      status: 1
+    });
+    if (response.status === 200) {
+      templateList.value = response.data.list || [];
+    }
   } catch (error) {
     console.error('获取模板列表失败:', error);
   }

@@ -32,6 +32,21 @@ export const deployWorkflowTemplate = (id) => {
     return apiClient.post(`/v1/workflowTemplate/${id}/deploy`);
 };
 
+// 取消部署模板
+export const undeployWorkflowTemplate = (id) => {
+    return apiClient.post(`/v1/workflowTemplate/${id}/undeploy`);
+};
+
+// 挂起模板
+export const suspendWorkflowTemplate = (id) => {
+    return apiClient.post(`/v1/workflowTemplate/${id}/suspend`);
+};
+
+// 激活模板
+export const activateWorkflowTemplate = (id) => {
+    return apiClient.post(`/v1/workflowTemplate/${id}/activate`);
+};
+
 // 获取角色列表
 export const getRoleList = () => {
     return apiClient.get('/v1/workflowTemplate/roles');

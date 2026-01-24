@@ -22,8 +22,8 @@
                                 <el-tag :type="template.deployed ? 'success' : 'info'" size="small" effect="plain" class="rounded-full">
                                     {{ template.deployed ? '已部署' : '未部署' }}
                                 </el-tag>
-                                <el-tag type="warning" size="small" effect="plain" class="rounded-full">
-                                    {{ getTypeName(template.type) }}
+                                <el-tag v-if="template.deployed && template.suspended" type="warning" size="small" effect="plain" class="rounded-full">
+                                    已挂起
                                 </el-tag>
                             </div>
                         </div>
@@ -31,32 +31,62 @@
                             <el-tooltip content="编辑" placement="top">
                                 <el-button
                                     type="primary"
-                                    icon="Edit"
+                                    :icon="Edit"
                                     circle
                                     plain
                                     size="small"
                                     @click.stop="handleEditTemplate(template)"
                                 />
                             </el-tooltip>
-                            <el-tooltip v-if="!template.deployed" :content="template.deployed ? '已部署' : '部署'" placement="top">
+                            <el-tooltip v-if="!template.deployed" :content="'部署'" placement="top">
                                 <el-button
                                     type="success"
-                                    icon="Upload"
+                                    :icon="Upload"
                                     circle
                                     plain
                                     size="small"
                                     @click.stop="handleDeployTemplate(template)"
                                 />
                             </el-tooltip>
+                            <el-tooltip v-if="template.deployed && !template.suspended" :content="'挂起'" placement="top">
+                                <el-button
+                                    type="warning"
+                                    :icon="VideoPause"
+                                    circle
+                                    plain
+                                    size="small"
+                                    @click.stop="handleSuspendTemplate(template)"
+                                />
+                            </el-tooltip>
+                            <el-tooltip v-if="template.deployed && template.suspended" :content="'激活'" placement="top">
+                                <el-button
+                                    type="success"
+                                    :icon="VideoPlay"
+                                    circle
+                                    plain
+                                    size="small"
+                                    @click.stop="handleActivateTemplate(template)"
+                                />
+                            </el-tooltip>
+                            <el-tooltip v-if="template.deployed" :content="'取消部署'" placement="top">
+                                <el-button
+                                    type="danger"
+                                    :icon="Download"
+                                    circle
+                                    plain
+                                    size="small"
+                                    @click.stop="handleUndeployTemplate(template)"
+                                />
+                            </el-tooltip>
                             <el-tooltip content="删除" placement="top">
                                 <el-button
                                     type="danger"
-                                    icon="Delete"
+                                    :icon="Delete"
                                     circle
                                     plain
                                     size="small"
                                     @click.stop="handleDeleteTemplate(template)"
-                                    :disabled="template.deployed"
+                                    :disabled="!!template.deployed"
                                 />
                             </el-tooltip>
                         </div>
@@ -68,7 +98,7 @@
                         <span>更新于: {{ formatDate(template.updateTime) }}</span>
                         <span class="flex items-center">
                             <el-icon class="mr-1"><User/></el-icon>
-                            {{ template.allowedInitiators?.length > 0 ? template.allowedInitiators.length + '人可发起' : '全员可发起' }}
+                            {{ template.allowedRoles?.length > 0 ? template.allowedRoles.length + '个角色可发起' : '全员可发起' }}
                         </span>
                     </div>
                 </div>
@@ -113,9 +143,7 @@
             <BpmnModeler
                 ref="refNode"
                 :xml="xml"
-                :users="users"
                 :groups="groups"
-                :categorys="categorys"
                 :template="currentTemplate"
                 :is-view="false"
                 @save="save"
@@ -128,30 +156,31 @@
 <script setup>
 import {ref, reactive, onMounted} from 'vue';
 import {ElMessage, ElMessageBox} from 'element-plus';
-import {User} from '@element-plus/icons-vue';
+import {User, Upload, Delete, Edit, Download, VideoPause, VideoPlay} from '@element-plus/icons-vue';
 import BpmnModeler from "@/components/BpmnModeler.vue";
 
 import {
     getWorkflowTemplatePage,
     addWorkflowTemplate,
     updateWorkflowTemplate,
-    deployWorkflowTemplate,
     deleteWorkflowTemplate,
+    deployWorkflowTemplate,
+    undeployWorkflowTemplate,
+    suspendWorkflowTemplate,
+    activateWorkflowTemplate,
     getRoleList,
-    getUserList
+    getWorkflowTemplateById
 } from '@/api/workflowTemplate.js';
 
 const loading = ref(false);
 const templateList = ref([]);
-const pagination = reactive({pageNum: 1, pageSize: 9, total: 0});
-const queryParams = reactive({name: '', type: ''});
+const pagination = reactive({pageNum:1, pageSize: 9, total: 0});
+const queryParams = reactive({name: ''});
 
 const bpmnEditorVisible = ref(false);
 const currentTemplate = ref(null);
 const xml = ref('');
-const users = ref([]);
 const groups = ref([]);
-const categorys = ref([]);
 
 onMounted(() => {
     fetchData();
@@ -179,7 +208,7 @@ const fetchData = async () => {
 
 const fetchBaseData = async () => {
     try {
-        const [rolesRes, usersRes] = await Promise.all([getRoleList(), getUserList()]);
+        const rolesRes = await getRoleList();
 
         if (rolesRes.status === 200) {
             groups.value = (rolesRes.data || []).map(role => ({
@@ -187,19 +216,6 @@ const fetchBaseData = async () => {
                 id: String(role.id)
             }));
         }
-
-        if (usersRes.status === 200) {
-            users.value = (usersRes.data || []).map(user => ({
-                name: user.realName || user.username,
-                id: String(user.id)
-            }));
-        }
-
-        categorys.value = [
-            {name: '用章申请', id: '1'},
-            {name: '印章申请', id: '2'},
-            {name: '其他', id: '3'}
-        ];
     } catch (err) {
         console.error('获取基础数据失败', err);
     }
@@ -214,19 +230,25 @@ const handleCreateTemplate = () => {
     currentTemplate.value = {
         name: '新建流程',
         processKey: 'process_' + Date.now(),
-        type: 1,
         description: '',
         bpmnXml: '',
-        allowedInitiators: []
+        allowedRoles: []
     };
     xml.value = '';
     bpmnEditorVisible.value = true;
 };
 
-const handleEditTemplate = (template) => {
-    currentTemplate.value = JSON.parse(JSON.stringify(template));
-    xml.value = template.bpmnXml || '';
-    bpmnEditorVisible.value = true;
+const handleEditTemplate = async (template) => {
+    try {
+        const res = await getWorkflowTemplateById(template.id);
+        if (res.status === 200) {
+            currentTemplate.value = res.data;
+            xml.value = res.data.bpmnXml || '';
+            bpmnEditorVisible.value = true;
+        }
+    } catch (err) {
+        ElMessage.error('加载模板详情失败');
+    }
 };
 
 const save = async (data) => {
@@ -234,11 +256,14 @@ const save = async (data) => {
         const {process, xml: savedXml, svg, template} = data;
 
         currentTemplate.value.bpmnXml = savedXml;
-        currentTemplate.value.processKey = process.id;
+        
+        if (!currentTemplate.value.processKey) {
+            currentTemplate.value.processKey = process.id;
+        }
+        
         currentTemplate.value.name = template.name || process.name || currentTemplate.value.name;
-        currentTemplate.value.type = template.type || currentTemplate.value.type;
         currentTemplate.value.description = template.description || currentTemplate.value.description;
-        currentTemplate.value.allowedInitiators = template.allowedInitiators || currentTemplate.value.allowedInitiators;
+        currentTemplate.value.allowedRoles = template.allowedRoles || currentTemplate.value.allowedRoles;
 
         let res;
         if (currentTemplate.value.id) {
@@ -253,7 +278,7 @@ const save = async (data) => {
             fetchData();
         }
     } catch (err) {
-        ElMessage.error('保存失败');
+        ElMessage.error(err.response?.data?.message || '保存失败');
     }
 };
 
@@ -281,6 +306,58 @@ const handleDeployTemplate = async (template) => {
     }
 };
 
+const handleUndeployTemplate = async (template) => {
+    try {
+        await ElMessageBox.confirm('取消部署后，该流程将无法再被使用，确定取消部署吗？', '取消部署', {
+            type: 'warning',
+            confirmButtonText: '确定取消部署'
+        });
+        const res = await undeployWorkflowTemplate(template.id);
+        if (res.status === 200) {
+            ElMessage.success('取消部署成功');
+            fetchData();
+        }
+    } catch (err) {
+        if (err !== 'cancel') ElMessage.error('取消部署失败');
+    }
+};
+
+const handleSuspendTemplate = async (template) => {
+    try {
+        await ElMessageBox.confirm('挂起后，该流程将无法创建新的流程实例，但不影响已启动的实例。确定挂起吗？', '挂起流程', {
+            type: 'warning',
+            confirmButtonText: '确定挂起'
+        });
+        const res = await suspendWorkflowTemplate(template.id);
+        if (res.status === 200) {
+            fetchData();
+            ElMessage.success('挂起成功');
+        }
+    } catch (err) {
+        if (err !== 'cancel') {
+            ElMessage.error(err.message || '挂起失败');
+        }
+    }
+};
+
+const handleActivateTemplate = async (template) => {
+    try {
+        await ElMessageBox.confirm('激活后，该流程可以创建新的流程实例。确定激活吗？', '激活流程', {
+            type: 'success',
+            confirmButtonText: '确定激活'
+        });
+        const res = await activateWorkflowTemplate(template.id);
+        if (res.status === 200) {
+            fetchData();
+            ElMessage.success('激活成功');
+        }
+    } catch (err) {
+        if (err !== 'cancel') {
+            ElMessage.error(err.message || '激活失败');
+        }
+    }
+};
+
 const handleDeleteTemplate = async (template) => {
     try {
         await ElMessageBox.confirm('删除后不可恢复，确定删除吗？', '警告', {type: 'error'});
@@ -290,11 +367,6 @@ const handleDeleteTemplate = async (template) => {
             fetchData();
         }
     } catch (err) {}
-};
-
-const getTypeName = (type) => {
-    const map = {1: '用章申请', 2: '印章申请', 3: '其他申请'};
-    return map[type] || '未知';
 };
 
 const formatDate = (date) => {

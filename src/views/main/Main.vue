@@ -18,9 +18,9 @@
 
       <el-menu
         :default-active="activeMenu"
+        :default-openeds="defaultOpeneds"
         :collapse="isCollapse"
         :collapse-transition="false"
-        :unique-opened="true"
         :router="false"
         @select="handleMenuSelect"
         class="el-menu-vertical"
@@ -149,6 +149,7 @@ const userInfo = ref(null);
 const isCollapse = ref(false);
 const activeMenu = ref('home');
 const activeTab = ref('home');
+const defaultOpeneds = ref(['seal-center', 'approval-process', 'user-permission']);
 const tabs = ref([
   {
     title: '首页',

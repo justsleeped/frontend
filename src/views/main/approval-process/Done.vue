@@ -5,39 +5,44 @@
     <div class="mb-4 bg-white p-4 rounded shadow">
       <el-form :inline="true" :model="queryParams" class="flex items-center justify-center w-full">
         <div class="flex items-center justify-center space-x-4">
-          <el-form-item label="申请标题" label-width="80px" class="mb-0">
+          <el-form-item label="任务名称" label-width="80px" class="mb-0">
             <el-input
-              v-model="queryParams.title"
-              placeholder="请输入申请标题"
+              v-model="queryParams.taskName"
+              placeholder="请输入任务名称"
               clearable
               @keyup.enter="handleQuery"
               style="width: 150px;"
             />
           </el-form-item>
           
-          <el-form-item label="申请类型" label-width="80px" class="mb-0">
-            <el-select
-              v-model="queryParams.applyType"
-              placeholder="选择类型"
+          <el-form-item label="流程名称" label-width="80px" class="mb-0">
+            <el-input
+              v-model="queryParams.processName"
+              placeholder="请输入流程名称"
               clearable
-              style="width: 120px;"
-            >
-              <el-option label="用章申请" :value="1"/>
-              <el-option label="印章申请" :value="2"/>
-              <el-option label="其他" :value="3"/>
-            </el-select>
+              @keyup.enter="handleQuery"
+              style="width: 150px;"
+            />
           </el-form-item>
           
-          <el-form-item label="状态" label-width="50px" class="mb-0">
-            <el-select
-              v-model="queryParams.status"
-              placeholder="选择状态"
+          <el-form-item label="申请人" label-width="60px" class="mb-0">
+            <el-input
+              v-model="queryParams.applicantName"
+              placeholder="请输入申请人"
               clearable
+              @keyup.enter="handleQuery"
               style="width: 120px;"
-            >
-              <el-option label="已通过" :value="2"/>
-              <el-option label="已拒绝" :value="3"/>
-            </el-select>
+            />
+          </el-form-item>
+          
+          <el-form-item label="申请单号" label-width="80px" class="mb-0">
+            <el-input
+              v-model="queryParams.applyNo"
+              placeholder="请输入申请单号"
+              clearable
+              @keyup.enter="handleQuery"
+              style="width: 150px;"
+            />
           </el-form-item>
           
           <el-button type="primary" @click="handleQuery">
@@ -67,24 +72,25 @@
           </template>
         </el-table-column>
         <el-table-column prop="applyNo" label="申请单号" min-width="150"/>
-        <el-table-column prop="title" label="申请标题" min-width="150"/>
+        <el-table-column prop="taskName" label="任务名称" min-width="120"/>
+        <el-table-column prop="processName" label="流程名称" min-width="120"/>
         <el-table-column prop="applicantName" label="申请人" min-width="100"/>
-        <el-table-column prop="applyTypeName" label="申请类型" min-width="100"/>
-        <el-table-column prop="urgencyLevelName" label="紧急程度" min-width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="getUrgencyTagType(row.urgencyLevel)">
-              {{ row.urgencyLevelName }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="statusName" label="状态" min-width="100" align="center">
+        <el-table-column prop="sealName" label="印章名称" min-width="120"/>
+        <el-table-column prop="statusName" label="申请状态" min-width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="getStatusTagType(row.status)">
               {{ row.statusName }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="finishTime" label="审批时间" min-width="160"/>
+        <el-table-column prop="approveResultName" label="审批结果" min-width="100" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.approveResult === 1 ? 'success' : 'danger'">
+              {{ row.approveResultName }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="approveTime" label="审批时间" min-width="160"/>
         <el-table-column label="操作" min-width="150" fixed="right" align="center">
           <template #default="{ row }">
             <el-button size="small" @click="handleViewDetail(row)" type="primary" plain>
@@ -116,25 +122,20 @@
       <div v-if="currentApply">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="申请单号">{{ currentApply.applyNo }}</el-descriptions-item>
-          <el-descriptions-item label="申请标题">{{ currentApply.title }}</el-descriptions-item>
+          <el-descriptions-item label="印章名称">{{ currentApply.sealName }}</el-descriptions-item>
+          <el-descriptions-item label="印章分类">{{ currentApply.sealCategoryName }}</el-descriptions-item>
+          <el-descriptions-item label="印章类型">{{ currentApply.sealTypeName }}</el-descriptions-item>
           <el-descriptions-item label="申请人">{{ currentApply.applicantName }}</el-descriptions-item>
           <el-descriptions-item label="学号">{{ currentApply.applicantNo }}</el-descriptions-item>
-          <el-descriptions-item label="申请类型">{{ currentApply.applyTypeName }}</el-descriptions-item>
-          <el-descriptions-item label="紧急程度">{{ currentApply.urgencyLevelName }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
+          <el-descriptions-item label="申请状态">
             <el-tag :type="getStatusTagType(currentApply.status)">
               {{ currentApply.statusName }}
             </el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="当前节点">{{ currentApply.currentNodeName }}</el-descriptions-item>
           <el-descriptions-item label="申请时间" :span="2">{{ currentApply.applyTime }}</el-descriptions-item>
-          <el-descriptions-item label="完成时间" :span="2">{{ currentApply.finishTime || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="申请内容" :span="2">{{ currentApply.content }}</el-descriptions-item>
-          <el-descriptions-item label="附件" :span="2">
-            <el-link v-if="currentApply.attachmentUrl" :href="currentApply.attachmentUrl" target="_blank" type="primary">查看附件</el-link>
-            <span v-else>无</span>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="currentApply.rejectReason" label="拒绝原因" :span="2">{{ currentApply.rejectReason }}</el-descriptions-item>
+          <el-descriptions-item label="预计使用时间" :span="2">{{ currentApply.expectedUseDate || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="申请事由" :span="2">{{ currentApply.applyReason }}</el-descriptions-item>
         </el-descriptions>
         
         <div class="mt-6" v-loading="detailLoading">
@@ -170,7 +171,8 @@
 <script setup>
 import {onMounted, reactive, ref} from 'vue';
 import {ElMessage} from 'element-plus';
-import {getMyApproved, getProcessDetail} from '@/api/sealApply.js';
+import {getDoneTasksPage} from '@/api/approvalTask.js';
+import {getSealApplyById} from '@/api/sealApply.js';
 import {Search} from '@element-plus/icons-vue';
 import ProcessFlowTree from '@/components/ProcessFlowTree.vue';
 
@@ -188,9 +190,10 @@ const pagination = reactive({
 });
 
 const queryParams = reactive({
-  title: '',
-  applyType: '',
-  status: ''
+  taskName: '',
+  processName: '',
+  applicantName: '',
+  applyNo: ''
 });
 
 const getStatusTagType = (status) => {
@@ -212,7 +215,7 @@ const getDoneList = async () => {
       pageSize: pagination.pageSize
     };
 
-    const response = await getMyApproved(params);
+    const response = await getDoneTasksPage(params);
     if (response.status === 200) {
       doneList.value = response.data.list || [];
       pagination.total = parseInt(response.data.total) || 0;
@@ -234,9 +237,10 @@ const handleQuery = () => {
 
 const handleResetQuery = () => {
   Object.assign(queryParams, {
-    title: '',
-    applyType: '',
-    status: ''
+    taskName: '',
+    processName: '',
+    applicantName: '',
+    applyNo: ''
   });
   handleQuery();
 };
@@ -255,15 +259,15 @@ const handleViewDetail = async (row) => {
   currentApply.value = row;
   detailVisible.value = true;
   
-  if (row.processInstanceId) {
+  if (row.applyId) {
     detailLoading.value = true;
     try {
-      const response = await getProcessDetail(row.processInstanceId);
+      const response = await getSealApplyById(row.applyId);
       if (response.status === 200) {
         currentApply.value = response.data;
       }
     } catch (error) {
-      console.error('获取流程详情失败:', error);
+      console.error('获取申请详情失败:', error);
     } finally {
       detailLoading.value = false;
     }

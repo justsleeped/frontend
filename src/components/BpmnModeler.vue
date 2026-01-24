@@ -7,6 +7,7 @@
                 <el-button :icon="Aim" @click="fitViewport" title="适应画布" />
             </el-button-group>
             <el-button-group class="ml-4">
+                <el-button :icon="Upload" @click="handleImportBpmn" title="导入 BPMN" />
                 <el-button :icon="Download" @click="downloadXml" title="下载 XML" />
                 <el-button :icon="Picture" @click="downloadSvg" title="下载 SVG" />
                 <el-button :icon="View" @click="handleViewXml" title="查看 XML" />
@@ -28,45 +29,75 @@
                                 <el-icon class="mr-2"><Setting /></el-icon>
                                 <span>{{ selectedElement.name || '未命名节点' }}</span>
                             </div>
+                            
                             <el-form :model="nodeConfig" label-position="top" size="default">
                                 <el-form-item label="节点 ID">
-                                    <el-input v-model="selectedElement.id" disabled />
+                                    <el-input v-model="nodeConfig.id" @input="updateNodeId" placeholder="请输入节点 ID" />
                                 </el-form-item>
                                 <el-form-item label="节点名称">
                                     <el-input v-model="nodeConfig.name" @input="updateNodeName" />
                                 </el-form-item>
-                                <el-divider border-style="dashed">审批设置</el-divider>
-                                <el-form-item label="审批角色" required>
-                                    <el-select
-                                        v-model="nodeConfig.roleId"
-                                        class="w-full"
-                                        placeholder="请选择审批角色"
-                                        @change="handleRoleChange"
-                                    >
-                                        <el-option
-                                            v-for="role in groups"
-                                            :key="role.id"
-                                            :label="role.name"
-                                            :value="role.id"
+                                
+                                <template v-if="selectedElement.type === 'bpmn:UserTask' || selectedElement.type === 'bpmn:ServiceTask'">
+                                    <el-divider border-style="dashed">审批设置</el-divider>
+                                    <el-form-item label="审批角色" required>
+                                        <el-select
+                                            v-model="nodeConfig.roleId"
+                                            class="w-full"
+                                            placeholder="请选择审批角色"
+                                            @change="handleRoleChange"
+                                        >
+                                            <el-option
+                                                v-for="role in groups"
+                                                :key="role.id"
+                                                :label="role.name"
+                                                :value="String(role.id)"
+                                            />
+                                        </el-select>
+                                    </el-form-item>
+                                    <el-form-item label="指定用户 (可选)">
+                                        <el-select
+                                            v-model="nodeConfig.userId"
+                                            class="w-full"
+                                            clearable
+                                            placeholder="留空则该角色成员均可审批"
+                                            @change="handleUserChange"
+                                        >
+                                            <el-option
+                                                v-for="user in users"
+                                                :key="user.id"
+                                                :label="user.realName"
+                                                :value="String(user.id)"
+                                            />
+                                        </el-select>
+                                    </el-form-item>
+                                </template>
+                                
+                                <template v-if="selectedElement.type === 'bpmn:ExclusiveGateway'">
+                                    <el-divider border-style="dashed">网关配置</el-divider>
+                                    <el-form-item label="网关名称">
+                                        <el-input v-model="nodeConfig.name" @input="updateNodeName" placeholder="如：审批结果" />
+                                    </el-form-item>
+                                </template>
+                                
+                                <template v-if="selectedElement.type === 'bpmn:SequenceFlow'">
+                                    <el-divider border-style="dashed">连线配置</el-divider>
+                                    <el-form-item label="连线名称">
+                                        <el-input v-model="nodeConfig.name" @input="updateNodeName" placeholder="如：同意、拒绝" />
+                                    </el-form-item>
+                                    <el-form-item label="条件表达式">
+                                        <el-input 
+                                            v-model="nodeConfig.conditionExpression" 
+                                            @input="updateConditionExpression"
+                                            placeholder="如：${approved == true}"
                                         />
-                                    </el-select>
-                                </el-form-item>
-                                <el-form-item label="指定用户 (可选)">
-                                    <el-select
-                                        v-model="nodeConfig.userId"
-                                        class="w-full"
-                                        clearable
-                                        placeholder="留空则该角色成员均可审批"
-                                        @change="handleUserChange"
-                                    >
-                                        <el-option
-                                            v-for="user in users"
-                                            :key="user.id"
-                                            :label="user.name"
-                                            :value="user.id"
-                                        />
-                                    </el-select>
-                                </el-form-item>
+                                        <template #append>
+                                            <el-button @click="insertConditionTemplate('approved', 'true')">同意</el-button>
+                                            <el-button @click="insertConditionTemplate('approved', 'false')">拒绝</el-button>
+                                        </template>
+                                    </el-form-item>
+                                </template>
+                                
                                 <div class="mt-6">
                                     <el-button type="primary" @click="saveNodeConfig" class="w-full">
                                         保存节点配置
@@ -76,7 +107,7 @@
                         </div>
                         <div v-else class="empty-content">
                             <el-icon class="text-5xl mb-4"><Pointer /></el-icon>
-                            <p>点击画布上的"用户任务"节点进行配置</p>
+                            <p>点击画布上的"用户任务"、"连线"节点进行配置</p>
                         </div>
                     </el-tab-pane>
                     <el-tab-pane label="流程配置" name="process">
@@ -92,16 +123,6 @@
                                 <el-form-item label="流程标识" required>
                                     <el-input v-model="templateConfig.processKey" placeholder="请输入流程标识" />
                                 </el-form-item>
-                                <el-form-item label="流程类型" required>
-                                    <el-select v-model="templateConfig.type" class="w-full" placeholder="请选择流程类型">
-                                        <el-option
-                                            v-for="cat in categorys"
-                                            :key="cat.id"
-                                            :label="cat.name"
-                                            :value="parseInt(cat.id)"
-                                        />
-                                    </el-select>
-                                </el-form-item>
                                 <el-form-item label="流程描述">
                                     <el-input
                                         v-model="templateConfig.description"
@@ -110,19 +131,19 @@
                                         placeholder="请输入流程描述"
                                     />
                                 </el-form-item>
-                                <el-form-item label="允许发起人">
+                                <el-form-item label="允许发起角色">
                                     <el-select
-                                        v-model="templateConfig.allowedInitiators"
+                                        v-model="templateConfig.allowedRoles"
                                         class="w-full"
                                         multiple
                                         placeholder="留空则全员可发起"
                                         clearable
                                     >
                                         <el-option
-                                            v-for="user in users"
-                                            :key="user.id"
-                                            :label="user.name"
-                                            :value="user.id"
+                                            v-for="group in groups"
+                                            :key="group.id"
+                                            :label="group.name"
+                                            :value="group.id"
                                         />
                                     </el-select>
                                 </el-form-item>
@@ -152,33 +173,32 @@
             <el-button type="primary" @click="copyXml">复制</el-button>
         </template>
     </el-dialog>
+
+    <input
+        ref="fileInput"
+        type="file"
+        accept=".bpmn,.xml"
+        style="display: none"
+        @change="handleFileChange"
+    />
 </template>
 
 <script setup>
 import {ref, reactive, onMounted, onBeforeUnmount, watch} from 'vue';
 import {ElMessage} from 'element-plus';
-import {Setting, Pointer, ZoomIn, ZoomOut, Aim, Download, Picture, Check, View} from '@element-plus/icons-vue';
+import {Setting, Pointer, ZoomIn, ZoomOut, Aim, Download, Picture, Check, View, Upload} from '@element-plus/icons-vue';
 import BpmnModeler from 'bpmn-js/lib/Modeler';
-import camundaModdleDescriptor from 'camunda-bpmn-moddle/resources/camunda.json';
+import {getUserList} from '@/api/workflowTemplate.js';
 
 import 'diagram-js/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn.css';
-import 'bpmn-js/dist/assets/bpmn-js.css';
 
 const props = defineProps({
     xml: {
         type: String,
         default: ''
     },
-    users: {
-        type: Array,
-        default: () => []
-    },
     groups: {
-        type: Array,
-        default: () => []
-    },
-    categorys: {
         type: Array,
         default: () => []
     },
@@ -195,13 +215,17 @@ const props = defineProps({
 const emit = defineEmits(['save', 'cancel']);
 
 const canvas = ref(null);
+const fileInput = ref(null);
 let modeler = null;
 
 const selectedElement = ref(null);
+const users = ref([]);
 const nodeConfig = reactive({
+    id: '',
     name: '',
     roleId: null,
-    userId: null
+    userId: null,
+    conditionExpression: ''
 });
 
 const xmlDialogVisible = ref(false);
@@ -211,18 +235,16 @@ const activeTab = ref('node');
 const templateConfig = reactive({
     name: '',
     processKey: '',
-    type: 1,
     description: '',
-    allowedInitiators: []
+    allowedRoles: []
 });
 
 watch(() => props.template, (newTemplate) => {
     if (newTemplate) {
         templateConfig.name = newTemplate.name || '';
         templateConfig.processKey = newTemplate.processKey || '';
-        templateConfig.type = newTemplate.type || 1;
         templateConfig.description = newTemplate.description || '';
-        templateConfig.allowedInitiators = newTemplate.allowedInitiators || [];
+        templateConfig.allowedRoles = newTemplate.allowedRoles || [];
     }
 }, {immediate: true});
 
@@ -231,8 +253,8 @@ const initModeler = async () => {
 
     modeler = new BpmnModeler({
         container: canvas.value,
-        moddleExtensions: {
-            camunda: camundaModdleDescriptor
+        keyboard: {
+            bindTo: window
         }
     });
 
@@ -249,6 +271,19 @@ const initModeler = async () => {
         }
     });
 
+    const keyboard = modeler.get('keyboard');
+    keyboard.addListener((context) => {
+        const event = context.keyEvent;
+        if (event.ctrlKey && event.key === 'c') {
+            event.preventDefault();
+            ElMessage.success('已复制选中的元素');
+        }
+        if (event.ctrlKey && event.key === 'v') {
+            event.preventDefault();
+            ElMessage.success('已粘贴元素');
+        }
+    });
+
     try {
         const xml = props.xml || getDefaultXml();
         await modeler.importXML(xml);
@@ -259,7 +294,7 @@ const initModeler = async () => {
     }
 };
 
-const handleElementClick = (element) => {
+const handleElementClick = async (element) => {
     if (element.type === 'bpmn:UserTask' || element.type === 'bpmn:ServiceTask') {
         const businessObject = element.businessObject;
         
@@ -270,9 +305,55 @@ const handleElementClick = (element) => {
             businessObject
         };
 
+        nodeConfig.id = element.id;
         nodeConfig.name = businessObject.name || '';
-        nodeConfig.roleId = businessObject.get('camunda:candidateGroups') || null;
-        nodeConfig.userId = businessObject.get('camunda:assignee') || null;
+        nodeConfig.roleId = businessObject.candidateGroups ? String(businessObject.candidateGroups) : null;
+        nodeConfig.userId = businessObject.assignee ? String(businessObject.assignee) : null;
+        nodeConfig.conditionExpression = '';
+        
+        if (nodeConfig.roleId) {
+            try {
+                const res = await getUserList(nodeConfig.roleId);
+                if (res.status === 200) {
+                    users.value = res.data || [];
+                }
+            } catch (err) {
+                console.error('获取用户列表失败', err);
+                users.value = [];
+            }
+        } else {
+            users.value = [];
+        }
+    } else if (element.type === 'bpmn:SequenceFlow') {
+        const businessObject = element.businessObject;
+        
+        selectedElement.value = {
+            id: element.id,
+            name: businessObject.name || element.id,
+            type: element.type,
+            businessObject
+        };
+
+        nodeConfig.id = element.id;
+        nodeConfig.name = businessObject.name || '';
+        nodeConfig.conditionExpression = businessObject.conditionExpression?.body || '';
+        nodeConfig.roleId = null;
+        nodeConfig.userId = null;
+    } else if (element.type === 'bpmn:ExclusiveGateway') {
+        const businessObject = element.businessObject;
+        
+        selectedElement.value = {
+            id: element.id,
+            name: businessObject.name || element.id,
+            type: element.type,
+            businessObject
+        };
+
+        nodeConfig.id = element.id;
+        nodeConfig.name = businessObject.name || '';
+        nodeConfig.roleId = null;
+        nodeConfig.userId = null;
+        nodeConfig.conditionExpression = '';
     } else {
         selectedElement.value = null;
     }
@@ -289,15 +370,38 @@ const updateNodeName = () => {
     }
 };
 
-const handleRoleChange = (roleId) => {
+const updateNodeId = () => {
+    if (!selectedElement.value || !modeler || !nodeConfig.id) return;
+    const modeling = modeler.get('modeling');
+    const elementRegistry = modeler.get('elementRegistry');
+    const element = elementRegistry.get(selectedElement.value.id);
+    if (element) {
+        modeling.updateProperties(element, {id: nodeConfig.id});
+        selectedElement.value.id = nodeConfig.id;
+    }
+};
+
+const handleRoleChange = async (roleId) => {
     if (!selectedElement.value || !modeler) return;
     const modeling = modeler.get('modeling');
     const elementRegistry = modeler.get('elementRegistry');
     const element = elementRegistry.get(selectedElement.value.id);
     if (element) {
-        modeling.updateModdleProperties(element, element.businessObject, {
-            'camunda:candidateGroups': roleId
-        });
+        modeling.updateProperties(element, {candidateGroups: roleId});
+    }
+    
+    if (roleId) {
+        try {
+            const res = await getUserList(roleId);
+            if (res.status === 200) {
+                users.value = res.data || [];
+            }
+        } catch (err) {
+            console.error('获取用户列表失败', err);
+            users.value = [];
+        }
+    } else {
+        users.value = [];
     }
 };
 
@@ -307,67 +411,102 @@ const handleUserChange = (userId) => {
     const elementRegistry = modeler.get('elementRegistry');
     const element = elementRegistry.get(selectedElement.value.id);
     if (element) {
-        modeling.updateModdleProperties(element, element.businessObject, {
-            'camunda:assignee': userId
-        });
+        modeling.updateProperties(element, {assignee: userId});
     }
 };
 
 const saveNodeConfig = () => {
-    if (!nodeConfig.roleId) {
-        ElMessage.warning('请配置审批角色');
-        return;
+    if (selectedElement.value.type === 'bpmn:UserTask' || selectedElement.value.type === 'bpmn:ServiceTask') {
+        if (!nodeConfig.roleId) {
+            ElMessage.warning('请配置审批角色');
+            return;
+        }
+        ElMessage.success('节点配置已保存');
+    } else if (selectedElement.value.type === 'bpmn:SequenceFlow') {
+        if (!nodeConfig.name) {
+            ElMessage.warning('请配置连线名称');
+            return;
+        }
+        ElMessage.success('连线配置已保存');
     }
-    ElMessage.success('节点配置已保存');
+};
+
+const updateConditionExpression = () => {
+    if (!selectedElement.value || !modeler) return;
+    const modeling = modeler.get('modeling');
+    const moddle = modeler.get('moddle');
+    const elementRegistry = modeler.get('elementRegistry');
+    const element = elementRegistry.get(selectedElement.value.id);
+    if (element) {
+        const conditionExpression = moddle.create('bpmn:FormalExpression', {
+            body: nodeConfig.conditionExpression
+        });
+        modeling.updateProperties(element, {
+            conditionExpression: conditionExpression
+        });
+    }
+};
+
+const insertConditionTemplate = (variable, value) => {
+    nodeConfig.conditionExpression = `\${${variable} == ${value}}`;
+    updateConditionExpression();
 };
 
 const getDefaultXml = () => {
     return `<?xml version="1.0" encoding="UTF-8"?>
-<bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
-  <bpmn2:process id="Process_Default" name="默认流程" isExecutable="true">
-    <bpmn2:startEvent id="StartEvent_1" name="开始" />
-    <bpmn2:userTask id="UserTask_1" name="部门审批" />
-    <bpmn2:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="UserTask_1" />
-    <bpmn2:userTask id="UserTask_2" name="总经理审批" />
-    <bpmn2:sequenceFlow id="Flow_2" sourceRef="UserTask_1" targetRef="UserTask_2" />
-    <bpmn2:endEvent id="EndEvent_1" name="结束" />
-    <bpmn2:sequenceFlow id="Flow_3" sourceRef="UserTask_2" targetRef="EndEvent_1" />
-  </bpmn2:process>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.flowable.org/processdef">
+  <process id="Process_Default" name="默认流程" isExecutable="true">
+    <startEvent id="StartEvent_1" name="开始" />
+    <userTask id="UserTask_1" name="部门审批" />
+    <sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="UserTask_1" />
+    <userTask id="UserTask_2" name="总经理审批" />
+    <sequenceFlow id="Flow_2" sourceRef="UserTask_1" targetRef="UserTask_2" />
+    <endEvent id="EndEvent_1" name="结束" />
+    <sequenceFlow id="Flow_3" sourceRef="UserTask_2" targetRef="EndEvent_1" />
+  </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_Default">
       <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
-        <dc:Bounds x="180" y="160" width="36" height="36" />
+        <omgdc:Bounds x="180" y="160" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="189" y="203" width="22" height="14" />
+          <omgdc:Bounds x="189" y="203" width="22" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_BPMNShape_UserTask_1" bpmnElement="UserTask_1">
-        <dc:Bounds x="280" y="138" width="100" height="80" />
+        <omgdc:Bounds x="280" y="138" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_BPMNShape_UserTask_2" bpmnElement="UserTask_2">
-        <dc:Bounds x="440" y="138" width="100" height="80" />
+        <omgdc:Bounds x="440" y="138" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_BPMNShape_EndEvent_1" bpmnElement="EndEvent_1">
-        <dc:Bounds x="600" y="160" width="36" height="36" />
+        <omgdc:Bounds x="600" y="160" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="609" y="203" width="22" height="14" />
+          <omgdc:Bounds x="609" y="203" width="22" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="BPMNEdge_Flow_1" bpmnElement="Flow_1">
-        <di:waypoint x="216" y="178" />
-        <di:waypoint x="280" y="178" />
+        <omgdi:waypoint x="216" y="178" />
+        <omgdi:waypoint x="280" y="178" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_Flow_2" bpmnElement="Flow_2">
-        <di:waypoint x="380" y="178" />
-        <di:waypoint x="440" y="178" />
+        <omgdi:waypoint x="380" y="178" />
+        <omgdi:waypoint x="440" y="178" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_Flow_3" bpmnElement="Flow_3">
-        <di:waypoint x="540" y="178" />
-        <di:waypoint x="600" y="178" />
+        <omgdi:waypoint x="540" y="178" />
+        <omgdi:waypoint x="600" y="178" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
-</bpmn2:definitions>`;
+</definitions>`;
 };
 
 const zoomIn = () => {
@@ -423,15 +562,26 @@ const downloadSvg = async () => {
 const handleSave = async () => {
     if (!modeler) return;
     try {
-        const {xml} = await modeler.saveXML({format: true});
+        let {xml} = await modeler.saveXML({format: true});
         const {svg} = await modeler.saveSVG();
         const elementRegistry = modeler.get('elementRegistry');
-        const rootElement = elementRegistry.getRootElement();
+        const rootElements = elementRegistry.filter(element => element.type === 'bpmn:Process');
+        const rootElement = rootElements[0];
         
         const process = {
-            id: rootElement.id,
-            name: rootElement.businessObject?.name || rootElement.id
+            id: rootElement?.id || 'Process_Default',
+            name: rootElement?.businessObject?.name || rootElement?.id || '默认流程'
         };
+
+        xml = xml.replace(/\scandidateGroups="/g, ' flowable:candidateGroups="');
+        xml = xml.replace(/\sassignee="/g, ' flowable:assignee="');
+
+        if (templateConfig.processKey) {
+            const processIdRegex = /<process[^>]*\sid="([^"]+)"/;
+            xml = xml.replace(processIdRegex, (match, currentId) => {
+                return match.replace(currentId, templateConfig.processKey);
+            });
+        }
 
         emit('save', {
             process,
@@ -452,7 +602,10 @@ const handleViewXml = async () => {
     if (!modeler) return;
     try {
         const {xml} = await modeler.saveXML({format: true});
-        currentXml.value = xml;
+        let formattedXml = xml;
+        formattedXml = formattedXml.replace(/\scandidateGroups="/g, ' flowable:candidateGroups="');
+        formattedXml = formattedXml.replace(/\sassignee="/g, ' flowable:assignee="');
+        currentXml.value = formattedXml;
         xmlDialogVisible.value = true;
     } catch (err) {
         ElMessage.error('获取 XML 失败');
@@ -467,6 +620,34 @@ const copyXml = () => {
     });
 };
 
+const handleImportBpmn = () => {
+    fileInput.value.click();
+};
+
+const handleFileChange = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const xml = e.target.result;
+        try {
+            await modeler.importXML(xml);
+            modeler.get('canvas').zoom('fit-viewport');
+            ElMessage.success('导入成功');
+        } catch (err) {
+            console.error('Failed to import BPMN:', err);
+            ElMessage.error('导入失败，请检查文件格式');
+        }
+    };
+    reader.onerror = () => {
+        ElMessage.error('读取文件失败');
+    };
+    reader.readAsText(file);
+
+    event.target.value = '';
+};
+
 watch(() => props.xml, (newXml) => {
     if (modeler && newXml) {
         modeler.importXML(newXml).catch(err => {
@@ -478,6 +659,7 @@ watch(() => props.xml, (newXml) => {
 onMounted(() => {
     initModeler();
 });
+
 
 onBeforeUnmount(() => {
     if (modeler) {
