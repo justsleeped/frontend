@@ -18,7 +18,8 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:9090',
         changeOrigin: true,
-        secure: false
+        secure: false,
+        headers: { 'X-Frame-Options': 'SAMEORIGIN' }
       }
     }
   }

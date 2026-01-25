@@ -31,3 +31,23 @@ export const getMyStarted = (params) => {
 export const getProcessDetail = (processInstanceId) => {
   return apiClient.get(`/v1/sealApply/processDetail/${processInstanceId}`);
 };
+
+export const uploadPdf = (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiClient.post('/v1/pdfStamp/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
+};
+
+export const stampPdf = (formData) => {
+  return apiClient.post('/v1/pdfStamp/stamp', formData);
+};
+
+export const downloadStampedPdf = (formData) => {
+  return apiClient.post('/v1/pdfStamp/download', formData, {
+    responseType: 'blob'
+  });
+};

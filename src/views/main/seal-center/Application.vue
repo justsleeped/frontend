@@ -27,7 +27,7 @@
             <el-table-column prop="currentNodeName" label="当前节点" min-width="120"/>
             <el-table-column prop="currentApproverName" label="当前审批人" min-width="120"/>
             <el-table-column prop="applyTime" label="申请时间" min-width="160"/>
-            <el-table-column label="操作" min-width="200" fixed="right" align="center">
+            <el-table-column label="操作" min-width="280" fixed="right" align="center">
                 <template #default="{ row }">
                     <el-button size="small" @click="handleViewDetail(row)" type="primary" plain>
                         查看详情
@@ -40,6 +40,15 @@
                         :disabled="row.status !== 1"
                     >
                         撤销
+                    </el-button>
+                    <el-button
+                        v-if="row.status === 2 && row.pdfUrl"
+                        size="small"
+                        @click="handleStampPdf(row)"
+                        type="success"
+                        plain
+                    >
+                        盖章
                     </el-button>
                 </template>
             </el-table-column>
@@ -144,6 +153,35 @@
             <el-form-item label="附件URL" prop="attachmentUrl">
                 <el-input v-model="formData.attachmentUrl" placeholder="请输入附件URL"/>
             </el-form-item>
+            <el-form-item label="PDF文件" prop="pdfUrl">
+                <el-upload
+                    class="pdf-uploader"
+                    :action="uploadAction"
+                    :headers="uploadHeaders"
+                    :show-file-list="false"
+                    :on-success="handlePdfUploadSuccess"
+                    :before-upload="beforePdfUpload"
+                    accept=".pdf"
+                >
+                    <el-button type="primary" :loading="pdfUploading">
+                        <el-icon v-if="!pdfUploading"><Upload /></el-icon>
+                        {{ pdfUploading ? '上传中...' : '选择PDF文件' }}
+                    </el-button>
+                    <template #tip>
+                        <div class="el-upload__tip">
+                            只能上传PDF文件，且不超过10MB
+                        </div>
+                    </template>
+                </el-upload>
+                <div v-if="formData.pdfUrl" class="mt-2">
+                    <el-link :href="formData.pdfUrl" target="_blank" type="primary">
+                        {{ formData.pdfUrl }}
+                    </el-link>
+                    <el-button size="small" type="danger" text @click="formData.pdfUrl = ''" class="ml-2">
+                        删除
+                    </el-button>
+                </div>
+            </el-form-item>
         </el-form>
         <template #footer>
             <div class="dialog-footer">
@@ -161,6 +199,22 @@
     >
         <ApplicationDetail :data="currentApply" :loading="detailLoading"/>
     </el-dialog>
+
+    <el-dialog
+        title="PDF盖章编辑器"
+        v-model="stampDialogVisible"
+        width="1400px"
+        top="5vh"
+        :close-on-click-modal="false"
+        destroy-on-close
+    >
+        <PdfStampEditor
+            :pdf-url="currentApply?.pdfUrl"
+            :seal-image-url="currentApply?.sealImageUrl"
+            :apply-id="currentApply?.id"
+            @stamp-success="handleStampSuccess"
+        />
+    </el-dialog>
 </template>
 
 <script setup>
@@ -169,8 +223,9 @@ import {ElMessage} from 'element-plus';
 import {addSealApply, getMyStarted, revokeProcess} from '@/api/sealApply.js';
 import {getSealList} from '@/api/seal.js';
 import {getWorkflowTemplatePage} from '@/api/workflowTemplate.js';
-import {Plus} from '@element-plus/icons-vue';
+import {Plus, Upload} from '@element-plus/icons-vue';
 import ApplicationDetail from '@/components/ApplicationDetail.vue';
+import PdfStampEditor from '@/components/PdfStampEditor.vue';
 
 const applyList = ref([]);
 const sealList = ref([]);
@@ -179,6 +234,7 @@ const loading = ref(false);
 const dialogVisible = ref(false);
 const dialogTitle = ref('');
 const detailVisible = ref(false);
+const stampDialogVisible = ref(false);
 const formRef = ref();
 const currentApply = ref(null);
 
@@ -196,8 +252,15 @@ const formData = reactive({
     applyDate: '',
     expectedUseDate: '',
     urgencyLevel: 1,
-    attachmentUrl: ''
+    attachmentUrl: '',
+    pdfUrl: ''
 });
+
+const pdfUploading = ref(false);
+const uploadAction = '/api/v1/pdfStamp/upload';
+const uploadHeaders = {
+    'Authorization': localStorage.getItem('token') || ''
+};
 
 const sealCategoryText = computed(() => {
     if (!formData.sealId) return '';
@@ -293,6 +356,32 @@ const handleSealChange = () => {
     }
 };
 
+const beforePdfUpload = (file) => {
+    const isPDF = file.type === 'application/pdf';
+    const isLt10M = file.size / 1024 / 1024 < 10;
+
+    if (!isPDF) {
+        ElMessage.error('只能上传PDF文件!');
+        return false;
+    }
+    if (!isLt10M) {
+        ElMessage.error('PDF文件大小不能超过10MB!');
+        return false;
+    }
+    pdfUploading.value = true;
+    return true;
+};
+
+const handlePdfUploadSuccess = (response) => {
+    pdfUploading.value = false;
+    if (response.status === 200) {
+        formData.pdfUrl = response.data;
+        ElMessage.success('PDF上传成功');
+    } else {
+        ElMessage.error(response.statusText || 'PDF上传失败');
+    }
+};
+
 const handleAdd = () => {
     resetFormData();
     dialogTitle.value = '新增印章使用申请';
@@ -312,7 +401,8 @@ const handleSubmit = () => {
                 applyDate: formData.applyDate,
                 expectedUseDate: formData.expectedUseDate,
                 urgencyLevel: formData.urgencyLevel,
-                attachmentUrl: formData.attachmentUrl
+                attachmentUrl: formData.attachmentUrl,
+                pdfUrl: formData.pdfUrl
             };
             const response = await addSealApply(submitData);
             if (response.status === 200) {
@@ -336,6 +426,16 @@ const handleSubmit = () => {
 const handleViewDetail = (row) => {
     currentApply.value = row;
     detailVisible.value = true;
+};
+
+const handleStampPdf = (row) => {
+    currentApply.value = row;
+    stampDialogVisible.value = true;
+};
+
+const handleStampSuccess = (formData) => {
+    console.log('盖章成功:', formData);
+    ElMessage.success('盖章成功，现在可以下载PDF了');
 };
 
 const handleRevoke = async (row) => {
@@ -362,7 +462,8 @@ const resetFormData = () => {
         applyDate: '',
         expectedUseDate: '',
         urgencyLevel: 1,
-        attachmentUrl: ''
+        attachmentUrl: '',
+        pdfUrl: ''
     });
 };
 

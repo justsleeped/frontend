@@ -33,6 +33,9 @@
             <el-link v-if="data.attachmentUrl" :href="data.attachmentUrl" target="_blank" type="primary">查看附件</el-link>
             <span v-else>无</span>
           </el-descriptions-item>
+          <el-descriptions-item v-if="data.pdfUrl" label="PDF文件" :span="2">
+            <el-link :href="data.pdfUrl" target="_blank" type="primary">查看PDF</el-link>
+          </el-descriptions-item>
           <el-descriptions-item v-if="data.rejectReason" label="拒绝原因" :span="2">{{ data.rejectReason }}</el-descriptions-item>
         </el-descriptions>
       </div>
