@@ -583,6 +583,13 @@ const handleSave = async () => {
             });
         }
 
+        if (templateConfig.name) {
+            const processNameRegex = /<process[^>]*\sname="([^"]+)"/;
+            xml = xml.replace(processNameRegex, (match, currentName) => {
+                return match.replace(currentName, templateConfig.name);
+            });
+        }
+
         emit('save', {
             process,
             xml,

@@ -117,52 +117,10 @@
     <el-dialog
       title="申请详情"
       v-model="detailVisible"
-      width="800px"
+      width="1200px"
+      top="5vh"
     >
-      <div v-if="currentApply">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="申请单号">{{ currentApply.applyNo }}</el-descriptions-item>
-          <el-descriptions-item label="印章名称">{{ currentApply.sealName }}</el-descriptions-item>
-          <el-descriptions-item label="印章分类">{{ currentApply.sealCategoryName }}</el-descriptions-item>
-          <el-descriptions-item label="印章类型">{{ currentApply.sealTypeName }}</el-descriptions-item>
-          <el-descriptions-item label="申请人">{{ currentApply.applicantName }}</el-descriptions-item>
-          <el-descriptions-item label="学号">{{ currentApply.applicantNo }}</el-descriptions-item>
-          <el-descriptions-item label="申请状态">
-            <el-tag :type="getStatusTagType(currentApply.status)">
-              {{ currentApply.statusName }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="当前节点">{{ currentApply.currentNodeName }}</el-descriptions-item>
-          <el-descriptions-item label="申请时间" :span="2">{{ currentApply.applyTime }}</el-descriptions-item>
-          <el-descriptions-item label="预计使用时间" :span="2">{{ currentApply.expectedUseDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="申请事由" :span="2">{{ currentApply.applyReason }}</el-descriptions-item>
-        </el-descriptions>
-        
-        <div class="mt-6" v-loading="detailLoading">
-          <h3 class="text-lg font-semibold mb-4">流程进度</h3>
-          <ProcessFlowTree :nodes="currentApply.processNodes" />
-        </div>
-
-        <div class="mt-6">
-          <h3 class="text-lg font-semibold mb-4">审批记录</h3>
-          <el-timeline v-if="currentApply.approvalRecords && currentApply.approvalRecords.length > 0">
-            <el-timeline-item
-              v-for="record in currentApply.approvalRecords"
-              :key="record.id"
-              :timestamp="record.approveTime"
-              placement="top"
-            >
-              <el-card>
-                <h4>{{ record.taskName }}</h4>
-                <p class="mt-2">审批人：{{ record.approverName }}（{{ record.approverRoleName }}）</p>
-                <p>审批结果：<el-tag :type="record.approveResult === 1 ? 'success' : 'danger'">{{ record.approveResultName }}</el-tag></p>
-                <p v-if="record.approveComment">审批意见：{{ record.approveComment }}</p>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
-          <div v-else class="text-gray-400 text-center py-4">暂无审批记录</div>
-        </div>
-      </div>
+      <ApplicationDetail :data="currentApply" :loading="detailLoading" />
     </el-dialog>
 
   </div>
@@ -174,7 +132,7 @@ import {ElMessage} from 'element-plus';
 import {getDoneTasksPage} from '@/api/approvalTask.js';
 import {getSealApplyById} from '@/api/sealApply.js';
 import {Search} from '@element-plus/icons-vue';
-import ProcessFlowTree from '@/components/ProcessFlowTree.vue';
+import ApplicationDetail from '@/components/ApplicationDetail.vue';
 
 const doneList = ref([]);
 const loading = ref(false);

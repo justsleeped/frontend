@@ -2,7 +2,7 @@
     <div class="template-container">
         <div class="page-header flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-gray-800">流程模板管理</h1>
-            <el-button type="primary" icon="Plus" @click="handleCreateTemplate">新建模板</el-button>
+            <el-button type="primary" :icon="Plus" @click="handleCreateTemplate">新建模板</el-button>
         </div>
 
         <div v-loading="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -156,7 +156,7 @@
 <script setup>
 import {ref, reactive, onMounted} from 'vue';
 import {ElMessage, ElMessageBox} from 'element-plus';
-import {User, Upload, Delete, Edit, Download, VideoPause, VideoPlay} from '@element-plus/icons-vue';
+import {User, Upload, Delete, Edit, Download, VideoPause, VideoPlay, Plus} from '@element-plus/icons-vue';
 import BpmnModeler from "@/components/BpmnModeler.vue";
 
 import {
@@ -257,7 +257,9 @@ const save = async (data) => {
 
         currentTemplate.value.bpmnXml = savedXml;
         
-        if (!currentTemplate.value.processKey) {
+        if (template.processKey) {
+            currentTemplate.value.processKey = template.processKey;
+        } else if (!currentTemplate.value.processKey) {
             currentTemplate.value.processKey = process.id;
         }
         

@@ -154,56 +154,10 @@
     <el-dialog
       title="申请详情"
       v-model="detailVisible"
-      width="900px"
+      width="1200px"
+      top="5vh"
     >
-      <div v-if="currentApply">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="申请单号">{{ currentApply.applyNo }}</el-descriptions-item>
-          <el-descriptions-item label="印章名称">{{ currentApply.sealName }}</el-descriptions-item>
-          <el-descriptions-item label="印章分类">{{ currentApply.sealCategoryName }}</el-descriptions-item>
-          <el-descriptions-item label="印章类型">{{ currentApply.sealTypeName }}</el-descriptions-item>
-          <el-descriptions-item label="申请人">{{ currentApply.applicantName }}</el-descriptions-item>
-          <el-descriptions-item label="学号">{{ currentApply.applicantNo }}</el-descriptions-item>
-          <el-descriptions-item label="紧急程度">{{ currentApply.urgencyLevelName }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusTagType(currentApply.status)">
-              {{ currentApply.statusName }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="当前节点">{{ currentApply.currentNodeName }}</el-descriptions-item>
-          <el-descriptions-item label="当前审批人">{{ currentApply.currentApproverName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="申请时间" :span="2">{{ currentApply.applyTime }}</el-descriptions-item>
-          <el-descriptions-item label="申请日期" :span="2">{{ currentApply.applyDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="预计使用时间" :span="2">{{ currentApply.expectedUseDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="完成时间" :span="2">{{ currentApply.finishTime || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="申请事由" :span="2">{{ currentApply.applyReason }}</el-descriptions-item>
-          <el-descriptions-item label="具体用途说明" :span="2">{{ currentApply.usageDetails || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="附件" :span="2">
-            <el-link v-if="currentApply.attachmentUrl" :href="currentApply.attachmentUrl" target="_blank" type="primary">查看附件</el-link>
-            <span v-else>无</span>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="currentApply.rejectReason" label="拒绝原因" :span="2">{{ currentApply.rejectReason }}</el-descriptions-item>
-        </el-descriptions>
-        
-        <div class="mt-6">
-          <h3 class="text-lg font-semibold mb-4">审批记录</h3>
-          <el-timeline>
-            <el-timeline-item
-              v-for="record in currentApply.approvalRecords"
-              :key="record.id"
-              :timestamp="record.approveTime"
-              placement="top"
-            >
-              <el-card>
-                <h4>{{ record.taskName }}</h4>
-                <p class="mt-2">审批人：{{ record.approverName }}（{{ record.approverRoleName }}）</p>
-                <p>审批结果：<el-tag :type="record.approveResult === 1 ? 'success' : 'danger'">{{ record.approveResultName }}</el-tag></p>
-                <p v-if="record.approveComment">审批意见：{{ record.approveComment }}</p>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
-        </div>
-      </div>
+      <ApplicationDetail :data="currentApply" :loading="detailLoading" />
     </el-dialog>
   </div>
 </template>
@@ -215,6 +169,7 @@ import {addSealApply, getMyStarted, revokeProcess} from '@/api/sealApply.js';
 import {getSealList} from '@/api/seal.js';
 import {getWorkflowTemplatePage} from '@/api/workflowTemplate.js';
 import {Plus} from '@element-plus/icons-vue';
+import ApplicationDetail from '@/components/ApplicationDetail.vue';
 
 const applyList = ref([]);
 const sealList = ref([]);

@@ -115,15 +115,13 @@ const handleLogin = async () => {
     const response = await login(username.value, password.value);
     
     if(response.status === 200 && response.data) {
-      // 获取用户存储实例
       const userStore = useUserStore();
-      // 存储token
       userStore.setToken(response.data.accessToken);
+      userStore.setRealName(response.data.realName);
+      userStore.setRole(response.data.role);
       
-      // 显示成功消息
       ElMessage.success('登录成功！欢迎使用智能印章管控系统。');
       
-      // 跳转到首页
       router.push('/main');
     } else {
       ElMessage.error('登录失败：' + (response.statusText || '未知错误'));
