@@ -1,5 +1,5 @@
 <template>
-    <div class="template-container">
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
         <div class="page-header flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-gray-800">流程模板管理</h1>
             <el-button type="primary" :icon="Plus" @click="handleCreateTemplate">新建模板</el-button>
@@ -19,10 +19,12 @@
                         <div class="flex-1">
                             <h3 class="text-lg font-bold text-gray-900 truncate">{{ template.name }}</h3>
                             <div class="flex gap-2 mt-2">
-                                <el-tag :type="template.deployed ? 'success' : 'info'" size="small" effect="plain" class="rounded-full">
+                                <el-tag :type="template.deployed ? 'success' : 'info'" size="small" effect="plain"
+                                        class="rounded-full">
                                     {{ template.deployed ? '已部署' : '未部署' }}
                                 </el-tag>
-                                <el-tag v-if="template.deployed && template.suspended" type="warning" size="small" effect="plain" class="rounded-full">
+                                <el-tag v-if="template.deployed && template.suspended" type="warning" size="small"
+                                        effect="plain" class="rounded-full">
                                     已挂起
                                 </el-tag>
                             </div>
@@ -48,7 +50,8 @@
                                     @click.stop="handleDeployTemplate(template)"
                                 />
                             </el-tooltip>
-                            <el-tooltip v-if="template.deployed && !template.suspended" :content="'挂起'" placement="top">
+                            <el-tooltip v-if="template.deployed && !template.suspended" :content="'挂起'"
+                                        placement="top">
                                 <el-button
                                     type="warning"
                                     :icon="VideoPause"
@@ -58,7 +61,8 @@
                                     @click.stop="handleSuspendTemplate(template)"
                                 />
                             </el-tooltip>
-                            <el-tooltip v-if="template.deployed && template.suspended" :content="'激活'" placement="top">
+                            <el-tooltip v-if="template.deployed && template.suspended" :content="'激活'"
+                                        placement="top">
                                 <el-button
                                     type="success"
                                     :icon="VideoPlay"
@@ -92,20 +96,24 @@
                         </div>
                     </div>
 
-                    <p class="text-sm text-gray-500 mb-6 line-clamp-2 h-10">{{ template.description || '暂无描述信息' }}</p>
+                    <p class="text-sm text-gray-500 mb-6 line-clamp-2 h-10">{{
+                            template.description || '暂无描述信息'
+                        }}</p>
 
                     <div class="flex justify-between items-center text-xs text-gray-400 pt-4 border-t border-gray-100">
                         <span>更新于: {{ formatDate(template.updateTime) }}</span>
                         <span class="flex items-center">
                             <el-icon class="mr-1"><User/></el-icon>
-                            {{ template.allowedRoles?.length > 0 ? template.allowedRoles.length + '个角色可发起' : '全员可发起' }}
+                            {{
+                                template.allowedRoles?.length > 0 ? template.allowedRoles.length + '个角色可发起' : '全员可发起'
+                            }}
                         </span>
                     </div>
                 </div>
             </el-card>
         </div>
 
-        <div class="mt-8 flex justify-center">
+        <div class="mt-8 flex justify-end">
             <el-pagination
                 v-model:current-page="pagination.pageNum"
                 v-model:page-size="pagination.pageSize"
@@ -127,11 +135,13 @@
             destroy-on-close
         >
             <template #header>
-                <div class="designer-header flex justify-between items-center px-6 py-3 bg-white border-b border-gray-200">
+                <div
+                    class="designer-header flex justify-between items-center px-6 py-3 bg-white border-b border-gray-200">
                     <div class="flex items-center">
                         <h2 class="text-lg font-bold text-gray-800">
                             {{ currentTemplate?.id ? '编辑流程模板' : '创建新流程模板' }}
-                            <span v-if="currentTemplate?.name" class="ml-2 text-gray-400 font-normal">| {{ currentTemplate.name }}</span>
+                            <span v-if="currentTemplate?.name"
+                                  class="ml-2 text-gray-400 font-normal">| {{ currentTemplate.name }}</span>
                         </h2>
                     </div>
                     <div class="flex space-x-3">
@@ -154,27 +164,27 @@
 </template>
 
 <script setup>
-import {ref, reactive, onMounted} from 'vue';
+import {onMounted, reactive, ref} from 'vue';
 import {ElMessage, ElMessageBox} from 'element-plus';
-import {User, Upload, Delete, Edit, Download, VideoPause, VideoPlay, Plus} from '@element-plus/icons-vue';
+import {Delete, Download, Edit, Plus, Upload, User, VideoPause, VideoPlay} from '@element-plus/icons-vue';
 import BpmnModeler from "@/components/BpmnModeler.vue";
 
 import {
-    getWorkflowTemplatePage,
+    activateWorkflowTemplate,
     addWorkflowTemplate,
-    updateWorkflowTemplate,
     deleteWorkflowTemplate,
     deployWorkflowTemplate,
-    undeployWorkflowTemplate,
-    suspendWorkflowTemplate,
-    activateWorkflowTemplate,
     getRoleList,
-    getWorkflowTemplateById
+    getWorkflowTemplateById,
+    getWorkflowTemplatePage,
+    suspendWorkflowTemplate,
+    undeployWorkflowTemplate,
+    updateWorkflowTemplate
 } from '@/api/workflowTemplate.js';
 
 const loading = ref(false);
 const templateList = ref([]);
-const pagination = reactive({pageNum:1, pageSize: 9, total: 0});
+const pagination = reactive({pageNum: 1, pageSize: 9, total: 0});
 const queryParams = reactive({name: ''});
 
 const bpmnEditorVisible = ref(false);
@@ -256,13 +266,13 @@ const save = async (data) => {
         const {process, xml: savedXml, svg, template} = data;
 
         currentTemplate.value.bpmnXml = savedXml;
-        
+
         if (template.processKey) {
             currentTemplate.value.processKey = template.processKey;
         } else if (!currentTemplate.value.processKey) {
             currentTemplate.value.processKey = process.id;
         }
-        
+
         currentTemplate.value.name = template.name || process.name || currentTemplate.value.name;
         currentTemplate.value.description = template.description || currentTemplate.value.description;
         currentTemplate.value.allowedRoles = template.allowedRoles || currentTemplate.value.allowedRoles;
@@ -289,7 +299,8 @@ const handleCancelEdit = () => {
         type: 'warning'
     }).then(() => {
         bpmnEditorVisible.value = false;
-    }).catch(() => {});
+    }).catch(() => {
+    });
 };
 
 const handleDeployTemplate = async (template) => {
@@ -368,7 +379,8 @@ const handleDeleteTemplate = async (template) => {
             ElMessage.success('删除成功');
             fetchData();
         }
-    } catch (err) {}
+    } catch (err) {
+    }
 };
 
 const formatDate = (date) => {
@@ -378,11 +390,6 @@ const formatDate = (date) => {
 </script>
 
 <style scoped>
-.template-container {
-    padding: 30px;
-    background-color: #f8fafc;
-    min-height: calc(100vh - 64px);
-}
 
 .template-card {
     transition: transform 0.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);

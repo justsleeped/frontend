@@ -1,215 +1,227 @@
 <template>
-    <!-- 操作栏 -->
-    <div class="mb-4 bg-white p-4 rounded shadow">
-        <el-form :inline="true" :model="queryParams" class="flex items-center justify-center w-full">
-            <div class="flex items-center justify-center space-x-4">
-                <el-form-item label="权限编码" label-width="70px" class="mb-0">
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <!-- 操作栏 -->
+        <div class="mb-4 bg-white p-4">
+            <el-form :inline="true" :model="queryParams" class="flex items-center justify-center w-full">
+                <div class="flex items-center justify-center space-x-4">
+                    <el-form-item label="权限编码" label-width="70px" class="mb-0">
+                        <el-input
+                            v-model="queryParams.code"
+                            placeholder="请输入权限编码"
+                            clearable
+                            @keyup.enter="handleQuery"
+                            style="width: 150px;"
+                        />
+                    </el-form-item>
+
+                    <el-form-item label="权限名称" label-width="70px" class="mb-0">
+                        <el-input
+                            v-model="queryParams.name"
+                            placeholder="请输入权限名称"
+                            clearable
+                            @keyup.enter="handleQuery"
+                            style="width: 150px;"
+                        />
+                    </el-form-item>
+
+                    <el-form-item label="类型" label-width="50px" class="mb-0">
+                        <el-select
+                            v-model="queryParams.type"
+                            placeholder="选择类型"
+                            clearable
+                            style="width: 120px;"
+                        >
+                            <el-option label="API" value="API"/>
+                            <el-option label="MENU" value="MENU"/>
+                            <el-option label="BUTTON" value="BUTTON"/>
+                        </el-select>
+                    </el-form-item>
+
+                    <el-form-item label="状态" label-width="50px" class="mb-0">
+                        <el-select
+                            v-model="queryParams.status"
+                            placeholder="选择状态"
+                            clearable
+                            style="width: 100px;"
+                        >
+                            <el-option label="启用" :value="1"/>
+                            <el-option label="禁用" :value="0"/>
+                        </el-select>
+                    </el-form-item>
+
+                    <el-button type="primary" @click="handleQuery">
+                        <el-icon>
+                            <Search/>
+                        </el-icon>
+                        搜索
+                    </el-button>
+                    <el-button @click="handleResetQuery">
+                        重置
+                    </el-button>
+                    <el-button type="danger" @click="handleBatchDelete" :disabled="selectedRows.length === 0">
+                        <el-icon>
+                            <Delete/>
+                        </el-icon>
+                        批量删除
+                    </el-button>
+                    <el-button type="primary" @click="handleAdd">
+                        <el-icon>
+                            <Plus/>
+                        </el-icon>
+                        新增权限
+                    </el-button>
+                </div>
+            </el-form>
+        </div>
+
+        <!-- 表格 -->
+        <div class="bg-white overflow-hidden">
+            <el-table
+                :data="permissionList"
+                v-loading="loading"
+                style="width: 100%"
+                @selection-change="handleSelectionChange"
+                fit
+                max-height="360"
+            >
+                <el-table-column type="selection" width="55"/>
+                <el-table-column type="index" label="序号" width="60" align="center">
+                    <template #default="{ $index }">
+                        <span class="text-gray-600 font-medium">{{
+                                (pagination.pageNum - 1) * pagination.pageSize + $index + 1
+                            }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="code" label="权限编码" min-width="120"/>
+                <el-table-column prop="name" label="权限名称" min-width="120"/>
+                <el-table-column prop="resource" label="资源标识" min-width="120"/>
+                <el-table-column prop="action" label="操作" min-width="100"/>
+                <el-table-column prop="type" label="类型" min-width="100" align="center">
+                    <template #default="{ row }">
+                        <el-tag :type="getTypeTagType(row.type)">
+                            {{ row.type }}
+                        </el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="remark" label="备注" min-width="150"/>
+                <el-table-column prop="status" label="状态" min-width="100" align="center">
+                    <template #default="{ row }">
+                        <el-tag :type="row.status === 1 ? 'success' : 'danger'">
+                            {{ row.status === 1 ? '启用' : '禁用' }}
+                        </el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column label="操作" min-width="200" fixed="right" align="center">
+                    <template #default="{ row }">
+                        <div class="flex items-center justify-center space-x-2">
+                            <el-button size="small" @click="handleEdit(row)" type="primary" plain>
+                                <el-icon>
+                                    <Edit/>
+                                </el-icon>
+                                编辑
+                            </el-button>
+                            <el-popconfirm
+                                title="确定要删除此权限吗？"
+                                @confirm="handleDelete(row.id)"
+                            >
+                                <template #reference>
+                                    <el-button size="small" type="danger" plain>
+                                        <el-icon>
+                                            <Delete/>
+                                        </el-icon>
+                                        删除
+                                    </el-button>
+                                </template>
+                            </el-popconfirm>
+                        </div>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </div>
+
+        <!-- 分页 -->
+        <div class="mt-4 flex justify-end bg-white p-4 rounded">
+            <el-pagination
+                v-model:current-page="pagination.pageNum"
+                v-model:page-size="pagination.pageSize"
+                :page-sizes="[10, 20, 50, 100]"
+                :total="pagination.total"
+                layout="total, sizes, prev, pager, next, jumper"
+                @size-change="handleSizeChange"
+                @current-change="handleCurrentChange"
+                background
+            />
+        </div>
+
+        <!-- 权限表单对话框 -->
+        <el-dialog
+            :title="dialogTitle"
+            v-model="dialogVisible"
+            width="600px"
+            :close-on-click-modal="false"
+        >
+            <el-form
+                :model="formData"
+                :rules="formRules"
+                ref="formRef"
+                label-width="100px"
+            >
+                <el-form-item label="权限编码" prop="code">
                     <el-input
-                        v-model="queryParams.code"
+                        v-model="formData.code"
+                        :disabled="!!formData.id"
                         placeholder="请输入权限编码"
-                        clearable
-                        @keyup.enter="handleQuery"
-                        style="width: 150px;"
                     />
                 </el-form-item>
-                
-                <el-form-item label="权限名称" label-width="70px" class="mb-0">
-                    <el-input
-                        v-model="queryParams.name"
-                        placeholder="请输入权限名称"
-                        clearable
-                        @keyup.enter="handleQuery"
-                        style="width: 150px;"
-                    />
+                <el-form-item label="权限名称" prop="name">
+                    <el-input v-model="formData.name" placeholder="请输入权限名称"/>
                 </el-form-item>
-                
-                <el-form-item label="类型" label-width="50px" class="mb-0">
-                    <el-select
-                        v-model="queryParams.type"
-                        placeholder="选择类型"
-                        clearable
-                        style="width: 120px;"
-                    >
+                <el-form-item label="资源标识" prop="resource">
+                    <el-input v-model="formData.resource" placeholder="请输入资源标识"/>
+                </el-form-item>
+                <el-form-item label="操作" prop="action">
+                    <el-input v-model="formData.action" placeholder="请输入操作"/>
+                </el-form-item>
+                <el-form-item label="类型" prop="type">
+                    <el-select v-model="formData.type" placeholder="请选择类型" style="width: 100%">
                         <el-option label="API" value="API"/>
                         <el-option label="MENU" value="MENU"/>
                         <el-option label="BUTTON" value="BUTTON"/>
                     </el-select>
                 </el-form-item>
-                
-                <el-form-item label="状态" label-width="50px" class="mb-0">
-                    <el-select
-                        v-model="queryParams.status"
-                        placeholder="选择状态"
-                        clearable
-                        style="width: 100px;"
-                    >
-                        <el-option label="启用" :value="1"/>
-                        <el-option label="禁用" :value="0"/>
-                    </el-select>
+                <el-form-item label="备注" prop="remark">
+                    <el-input
+                        v-model="formData.remark"
+                        type="textarea"
+                        :rows="3"
+                        placeholder="请输入备注"
+                    />
                 </el-form-item>
-                
-                <el-button type="primary" @click="handleQuery">
-                    <el-icon><Search /></el-icon>
-                    搜索
-                </el-button>
-                <el-button @click="handleResetQuery">
-                    重置
-                </el-button>
-                <el-button type="danger" @click="handleBatchDelete" :disabled="selectedRows.length === 0">
-                    <el-icon><Delete /></el-icon>
-                    批量删除
-                </el-button>
-                <el-button type="primary" @click="handleAdd">
-                    <el-icon><Plus /></el-icon>
-                    新增权限
-                </el-button>
-            </div>
-        </el-form>
+                <el-form-item label="状态" prop="status">
+                    <el-switch
+                        v-model="formData.status"
+                        :active-value="1"
+                        :inactive-value="0"
+                        active-text="启用"
+                        inactive-text="禁用"
+                    />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <div class="dialog-footer">
+                    <el-button @click="dialogVisible = false">取 消</el-button>
+                    <el-button type="primary" @click="handleSubmit">确 定</el-button>
+                </div>
+            </template>
+        </el-dialog>
     </div>
-
-    <!-- 表格 -->
-    <div class="bg-white rounded shadow overflow-hidden">
-        <el-table
-            :data="permissionList"
-            v-loading="loading"
-            stripe
-            style="width: 100%"
-            @selection-change="handleSelectionChange"
-            fit
-            max-height="400"
-            :header-cell-style="{background: '#f5f7fa', color: '#606266', fontWeight: '600'}"
-        >
-            <el-table-column type="selection" width="55"/>
-            <el-table-column type="index" label="序号" width="60" align="center">
-                <template #default="{ $index }">
-                    <span class="text-gray-600 font-medium">{{ (pagination.pageNum - 1) * pagination.pageSize + $index + 1 }}</span>
-                </template>
-            </el-table-column>
-            <el-table-column prop="code" label="权限编码" min-width="120"/>
-            <el-table-column prop="name" label="权限名称" min-width="120"/>
-            <el-table-column prop="resource" label="资源标识" min-width="120"/>
-            <el-table-column prop="action" label="操作" min-width="100"/>
-            <el-table-column prop="type" label="类型" min-width="100" align="center">
-                <template #default="{ row }">
-                    <el-tag :type="getTypeTagType(row.type)">
-                        {{ row.type }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="remark" label="备注" min-width="150"/>
-            <el-table-column prop="status" label="状态" min-width="100" align="center">
-                <template #default="{ row }">
-                    <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-                        {{ row.status === 1 ? '启用' : '禁用' }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column label="操作" min-width="200" fixed="right" align="center">
-                <template #default="{ row }">
-                    <div class="flex items-center justify-center space-x-2">
-                        <el-button size="small" @click="handleEdit(row)" type="primary" plain>
-                            <el-icon><Edit /></el-icon>
-                            编辑
-                        </el-button>
-                        <el-popconfirm
-                            title="确定要删除此权限吗？"
-                            @confirm="handleDelete(row.id)"
-                        >
-                            <template #reference>
-                                <el-button size="small" type="danger" plain>
-                                    <el-icon><Delete /></el-icon>
-                                    删除
-                                </el-button>
-                            </template>
-                        </el-popconfirm>
-                    </div>
-                </template>
-            </el-table-column>
-        </el-table>
-    </div>
-
-    <!-- 分页 -->
-    <div class="mt-4 flex justify-end bg-white p-4 rounded">
-        <el-pagination
-            v-model:current-page="pagination.pageNum"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            background
-        />
-    </div>
-
-    <!-- 权限表单对话框 -->
-    <el-dialog
-        :title="dialogTitle"
-        v-model="dialogVisible"
-        width="600px"
-        :close-on-click-modal="false"
-    >
-        <el-form
-            :model="formData"
-            :rules="formRules"
-            ref="formRef"
-            label-width="100px"
-        >
-            <el-form-item label="权限编码" prop="code">
-                <el-input
-                    v-model="formData.code"
-                    :disabled="!!formData.id"
-                    placeholder="请输入权限编码"
-                />
-            </el-form-item>
-            <el-form-item label="权限名称" prop="name">
-                <el-input v-model="formData.name" placeholder="请输入权限名称"/>
-            </el-form-item>
-            <el-form-item label="资源标识" prop="resource">
-                <el-input v-model="formData.resource" placeholder="请输入资源标识"/>
-            </el-form-item>
-            <el-form-item label="操作" prop="action">
-                <el-input v-model="formData.action" placeholder="请输入操作"/>
-            </el-form-item>
-            <el-form-item label="类型" prop="type">
-                <el-select v-model="formData.type" placeholder="请选择类型" style="width: 100%">
-                    <el-option label="API" value="API"/>
-                    <el-option label="MENU" value="MENU"/>
-                    <el-option label="BUTTON" value="BUTTON"/>
-                </el-select>
-            </el-form-item>
-            <el-form-item label="备注" prop="remark">
-                <el-input
-                    v-model="formData.remark"
-                    type="textarea"
-                    :rows="3"
-                    placeholder="请输入备注"
-                />
-            </el-form-item>
-            <el-form-item label="状态" prop="status">
-                <el-switch
-                    v-model="formData.status"
-                    :active-value="1"
-                    :inactive-value="0"
-                    active-text="启用"
-                    inactive-text="禁用"
-                />
-            </el-form-item>
-        </el-form>
-        <template #footer>
-            <div class="dialog-footer">
-                <el-button @click="dialogVisible = false">取 消</el-button>
-                <el-button type="primary" @click="handleSubmit">确 定</el-button>
-            </div>
-        </template>
-    </el-dialog>
 </template>
 
 <script setup>
 import {onMounted, reactive, ref} from 'vue';
-import {ElMessage, ElMessageBox} from 'element-plus';
+import {ElMessage} from 'element-plus';
 import {addPermission, deletePermission, getPermissionPage, updatePermission} from '@/api/permission.js';
-import {Search, Plus, Delete, Edit} from '@element-plus/icons-vue';
+import {Delete, Edit, Plus, Search} from '@element-plus/icons-vue';
 
 // 响应式数据
 const permissionList = ref([]);

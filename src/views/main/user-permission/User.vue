@@ -1,233 +1,246 @@
 <template>
-    <!-- 操作栏 -->
-    <div class="mb-4 bg-white p-4 rounded shadow">
-        <el-form :inline="true" :model="queryParams" class="flex items-center justify-center w-full">
-            <div class="flex items-center justify-center space-x-4">
-                <el-form-item label="用户名" label-width="60px" class="mb-0">
-                    <el-input
-                        v-model="queryParams.username"
-                        placeholder="请输入用户名"
-                        clearable
-                        @keyup.enter="handleQuery"
-                        style="width: 150px;"
-                    />
-                </el-form-item>
-                
-                <el-form-item label="真实姓名" label-width="70px" class="mb-0">
-                    <el-input
-                        v-model="queryParams.realName"
-                        placeholder="请输入真实姓名"
-                        clearable
-                        @keyup.enter="handleQuery"
-                        style="width: 150px;"
-                    />
-                </el-form-item>
-                
-                <el-form-item label="性别" label-width="50px" class="mb-0">
-                    <el-select
-                        v-model="queryParams.gender"
-                        placeholder="选择性别"
-                        clearable
-                        style="width: 100px;"
-                    >
-                        <el-option label="未知" value="0"/>
-                        <el-option label="男" value="1"/>
-                        <el-option label="女" value="2"/>
-                    </el-select>
-                </el-form-item>
-                
-                <el-form-item label="状态" label-width="50px" class="mb-0">
-                    <el-select
-                        v-model="queryParams.status"
-                        placeholder="选择状态"
-                        clearable
-                        style="width: 100px;"
-                    >
-                        <el-option label="启用" value="1"/>
-                        <el-option label="禁用" value="0"/>
-                    </el-select>
-                </el-form-item>
-                
-                <el-button type="primary" @click="handleQuery">
-                    <el-icon><Search /></el-icon>
-                    搜索
-                </el-button>
-                <el-button @click="handleResetQuery">
-                    重置
-                </el-button>
-                <el-button type="danger" @click="handleBatchDelete" :disabled="selectedRows.length === 0">
-                    <el-icon><Delete /></el-icon>
-                    批量删除
-                </el-button>
-                <el-button type="primary" @click="handleAdd">
-                    <el-icon><Plus /></el-icon>
-                    新增用户
-                </el-button>
-            </div>
-        </el-form>
-    </div>
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <!-- 操作栏 -->
+        <div class="mb-4 bg-white p-4">
+            <el-form :inline="true" :model="queryParams" class="flex items-center justify-center w-full">
+                <div class="flex items-center justify-center space-x-4">
+                    <el-form-item label="用户名" label-width="60px" class="mb-0">
+                        <el-input
+                            v-model="queryParams.username"
+                            placeholder="请输入用户名"
+                            clearable
+                            @keyup.enter="handleQuery"
+                            style="width: 150px;"
+                        />
+                    </el-form-item>
 
-    <!-- 表格 -->
-    <div class="bg-white rounded shadow overflow-hidden">
-        <el-table
-            :data="userList"
-            v-loading="loading"
-            stripe
-            style="width: 100%"
-            @selection-change="handleSelectionChange"
-            fit
-            max-height="400"
-            :header-cell-style="{background: '#f5f7fa', color: '#606266', fontWeight: '600'}"
-        >
-            <el-table-column type="selection" width="55"/>
-            <el-table-column type="index" label="序号" width="60" align="center">
-                <template #default="{ $index }">
-                    <span class="text-gray-600 font-medium">{{ (pagination.pageNum - 1) * pagination.pageSize + $index + 1 }}</span>
-                </template>
-            </el-table-column>
-            <el-table-column prop="username" label="用户名" min-width="120"/>
-            <el-table-column prop="realName" label="真实姓名" min-width="100"/>
-            <el-table-column prop="email" label="邮箱" min-width="220"/>
-            <el-table-column prop="phone" label="手机号" min-width="130"/>
-            <el-table-column prop="gender" label="性别" min-width="80" align="center">
-                <template #default="{ row }">
-                    <el-tag :type="getGenderType(row.gender)" size="small">
-                        {{ getGenderLabel(row.gender) }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column label="角色" min-width="120">
-                <template #default="{ row }">
-                    <el-tag 
-                        v-for="role in row.roles" 
-                        :key="role.id" 
-                        :type="getRoleType(role.name)"
-                        size="small" 
-                        class="mr-1"
-                    >
-                        {{ role.name }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" min-width="100" align="center">
-                <template #default="{ row }">
-                    <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-                        {{ row.status === 1 ? '启用' : '禁用' }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column label="操作" min-width="280" fixed="right" align="center">
-                <template #default="{ row }">
-                    <div class="flex items-center justify-center space-x-2">
-                        <el-button size="small" @click="handleEdit(row)" type="primary" plain>
-                            <el-icon><Edit /></el-icon>
-                            编辑
-                        </el-button>
-                        <el-button size="small" @click="handleResetPassword(row)" type="warning" plain>
-                            <el-icon><RefreshRight /></el-icon>
-                            修改密码
-                        </el-button>
-                        <el-popconfirm
-                            title="确定要删除此用户吗？"
-                            @confirm="handleDelete(row.id)"
+                    <el-form-item label="真实姓名" label-width="70px" class="mb-0">
+                        <el-input
+                            v-model="queryParams.realName"
+                            placeholder="请输入真实姓名"
+                            clearable
+                            @keyup.enter="handleQuery"
+                            style="width: 150px;"
+                        />
+                    </el-form-item>
+
+                    <el-form-item label="性别" label-width="50px" class="mb-0">
+                        <el-select
+                            v-model="queryParams.gender"
+                            placeholder="选择性别"
+                            clearable
+                            style="width: 100px;"
                         >
-                            <template #reference>
-                                <el-button size="small" type="danger" plain>
-                                    <el-icon><Delete /></el-icon>
-                                    删除
-                                </el-button>
-                            </template>
-                        </el-popconfirm>
-                    </div>
-                </template>
-            </el-table-column>
-        </el-table>
-    </div>
+                            <el-option label="未知" value="0"/>
+                            <el-option label="男" value="1"/>
+                            <el-option label="女" value="2"/>
+                        </el-select>
+                    </el-form-item>
 
-    <!-- 分页 -->
-    <div class="mt-4 flex justify-end bg-white p-4 rounded">
-        <el-pagination
-            v-model:current-page="pagination.pageNum"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-            background
-        />
-    </div>
+                    <el-form-item label="状态" label-width="50px" class="mb-0">
+                        <el-select
+                            v-model="queryParams.status"
+                            placeholder="选择状态"
+                            clearable
+                            style="width: 100px;"
+                        >
+                            <el-option label="启用" value="1"/>
+                            <el-option label="禁用" value="0"/>
+                        </el-select>
+                    </el-form-item>
 
-    <!-- 用户表单对话框 -->
-    <el-dialog
-        :title="dialogTitle"
-        v-model="dialogVisible"
-        width="500px"
-        :close-on-click-modal="false"
-    >
-        <el-form
-            :model="formData"
-            :rules="formRules"
-            ref="formRef"
-            label-width="100px"
+                    <el-button type="primary" @click="handleQuery">
+                        <el-icon>
+                            <Search/>
+                        </el-icon>
+                        搜索
+                    </el-button>
+                    <el-button @click="handleResetQuery">
+                        重置
+                    </el-button>
+                    <el-button type="danger" @click="handleBatchDelete" :disabled="selectedRows.length === 0">
+                        <el-icon>
+                            <Delete/>
+                        </el-icon>
+                        批量删除
+                    </el-button>
+                    <el-button type="primary" @click="handleAdd">
+                        <el-icon>
+                            <Plus/>
+                        </el-icon>
+                        新增用户
+                    </el-button>
+                </div>
+            </el-form>
+        </div>
+
+        <!-- 表格 -->
+        <div class="bg-white overflow-hidden">
+            <el-table
+                :data="userList"
+                v-loading="loading"
+                style="width: 100%"
+                @selection-change="handleSelectionChange"
+                fit
+                max-height="360"
+            >
+                <el-table-column type="selection" width="55"/>
+                <el-table-column type="index" label="序号" width="60" align="center">
+                    <template #default="{ $index }">
+                        <span class="text-gray-600 font-medium">{{
+                                (pagination.pageNum - 1) * pagination.pageSize + $index + 1
+                            }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="username" label="用户名" min-width="120"/>
+                <el-table-column prop="realName" label="真实姓名" min-width="100"/>
+                <el-table-column prop="email" label="邮箱" min-width="220"/>
+                <el-table-column prop="phone" label="手机号" min-width="130"/>
+                <el-table-column prop="gender" label="性别" min-width="80" align="center">
+                    <template #default="{ row }">
+                        <el-tag :type="getGenderType(row.gender)" size="small">
+                            {{ getGenderLabel(row.gender) }}
+                        </el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column label="角色" min-width="120">
+                    <template #default="{ row }">
+                        <el-tag
+                            v-for="role in row.roles"
+                            :key="role.id"
+                            :type="getRoleType(role.name)"
+                            size="small"
+                            class="mr-1"
+                        >
+                            {{ role.name }}
+                        </el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="status" label="状态" min-width="100" align="center">
+                    <template #default="{ row }">
+                        <el-tag :type="row.status === 1 ? 'success' : 'danger'">
+                            {{ row.status === 1 ? '启用' : '禁用' }}
+                        </el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column label="操作" min-width="280" fixed="right" align="center">
+                    <template #default="{ row }">
+                        <div class="flex items-center justify-center space-x-2">
+                            <el-button size="small" @click="handleEdit(row)" type="primary" plain>
+                                <el-icon>
+                                    <Edit/>
+                                </el-icon>
+                                编辑
+                            </el-button>
+                            <el-button size="small" @click="handleResetPassword(row)" type="warning" plain>
+                                <el-icon>
+                                    <RefreshRight/>
+                                </el-icon>
+                                修改密码
+                            </el-button>
+                            <el-popconfirm
+                                title="确定要删除此用户吗？"
+                                @confirm="handleDelete(row.id)"
+                            >
+                                <template #reference>
+                                    <el-button size="small" type="danger" plain>
+                                        <el-icon>
+                                            <Delete/>
+                                        </el-icon>
+                                        删除
+                                    </el-button>
+                                </template>
+                            </el-popconfirm>
+                        </div>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </div>
+
+        <!-- 分页 -->
+        <div class="mt-4 flex justify-end bg-white p-4 rounded">
+            <el-pagination
+                v-model:current-page="pagination.pageNum"
+                v-model:page-size="pagination.pageSize"
+                :page-sizes="[10, 20, 50, 100]"
+                :total="pagination.total"
+                layout="total, sizes, prev, pager, next, jumper"
+                @size-change="handleSizeChange"
+                @current-change="handleCurrentChange"
+                background
+            />
+        </div>
+
+        <!-- 用户表单对话框 -->
+        <el-dialog
+            :title="dialogTitle"
+            v-model="dialogVisible"
+            width="500px"
+            :close-on-click-modal="false"
         >
-            <el-form-item label="用户名" prop="username">
-                <el-input
-                    v-model="formData.username"
-                    :disabled="!!formData.id"
-                    placeholder="请输入用户名(学号)"
-                />
-            </el-form-item>
-            <el-form-item label="真实姓名" prop="realName">
-                <el-input v-model="formData.realName" placeholder="请输入真实姓名"/>
-            </el-form-item>
-            <el-form-item label="邮箱" prop="email">
-                <el-input v-model="formData.email" placeholder="请输入邮箱"/>
-            </el-form-item>
-            <el-form-item label="手机号" prop="phone">
-                <el-input v-model="formData.phone" placeholder="请输入手机号"/>
-            </el-form-item>
-            <el-form-item label="性别" prop="gender">
-                <el-radio-group v-model="formData.gender">
-                    <el-radio :label="1">男</el-radio>
-                    <el-radio :label="2">女</el-radio>
-                    <el-radio :label="0">未知</el-radio>
-                </el-radio-group>
-            </el-form-item>
-            <el-form-item label="角色" prop="roleIds">
-                <el-select
-                    v-model="formData.roleIds"
-                    placeholder="请选择角色"
-                    multiple
-                    filterable
-                    clearable
-                >
-                    <el-option
-                        v-for="role in roleList"
-                        :key="role.id"
-                        :label="role.name"
-                        :value="role.id"
+            <el-form
+                :model="formData"
+                :rules="formRules"
+                ref="formRef"
+                label-width="100px"
+            >
+                <el-form-item label="用户名" prop="username">
+                    <el-input
+                        v-model="formData.username"
+                        :disabled="!!formData.id"
+                        placeholder="请输入用户名(学号)"
                     />
-                </el-select>
-            </el-form-item>
-            <el-form-item label="状态" prop="status">
-                <el-switch
-                    v-model="formData.status"
-                    :active-value="1"
-                    :inactive-value="0"
-                    active-text="启用"
-                    inactive-text="禁用"
-                />
-            </el-form-item>
-            <el-form-item v-if="!formData.id" label="密码" prop="password">
-                <el-input
-                    v-model="formData.password"
-                    type="password"
-                    show-password
-                    placeholder="请输入密码"
-                />
-            </el-form-item>
-        </el-form>
+                </el-form-item>
+                <el-form-item label="真实姓名" prop="realName">
+                    <el-input v-model="formData.realName" placeholder="请输入真实姓名"/>
+                </el-form-item>
+                <el-form-item label="邮箱" prop="email">
+                    <el-input v-model="formData.email" placeholder="请输入邮箱"/>
+                </el-form-item>
+                <el-form-item label="手机号" prop="phone">
+                    <el-input v-model="formData.phone" placeholder="请输入手机号"/>
+                </el-form-item>
+                <el-form-item label="性别" prop="gender">
+                    <el-radio-group v-model="formData.gender">
+                        <el-radio :label="1">男</el-radio>
+                        <el-radio :label="2">女</el-radio>
+                        <el-radio :label="0">未知</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item label="角色" prop="roleIds">
+                    <el-select
+                        v-model="formData.roleIds"
+                        placeholder="请选择角色"
+                        multiple
+                        filterable
+                        clearable
+                    >
+                        <el-option
+                            v-for="role in roleList"
+                            :key="role.id"
+                            :label="role.name"
+                            :value="role.id"
+                        />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="状态" prop="status">
+                    <el-switch
+                        v-model="formData.status"
+                        :active-value="1"
+                        :inactive-value="0"
+                        active-text="启用"
+                        inactive-text="禁用"
+                    />
+                </el-form-item>
+                <el-form-item v-if="!formData.id" label="密码" prop="password">
+                    <el-input
+                        v-model="formData.password"
+                        type="password"
+                        show-password
+                        placeholder="请输入密码"
+                    />
+                </el-form-item>
+            </el-form>
             <template #footer>
                 <div class="dialog-footer">
                     <el-button @click="dialogVisible = false">取 消</el-button>
@@ -236,49 +249,50 @@
             </template>
         </el-dialog>
 
-    <!-- 修改密码对话框 -->
-    <el-dialog
-        title="修改密码"
-        v-model="passwordDialogVisible"
-        width="400px"
-        :close-on-click-modal="false"
-    >
-        <el-form
-            :model="passwordForm"
-            :rules="passwordRules"
-            ref="passwordFormRef"
-            label-width="100px"
+        <!-- 修改密码对话框 -->
+        <el-dialog
+            title="修改密码"
+            v-model="passwordDialogVisible"
+            width="400px"
+            :close-on-click-modal="false"
         >
-            <el-form-item label="用户名">
-                <el-input v-model="passwordForm.username" disabled/>
-            </el-form-item>
-            <el-form-item label="真实姓名">
-                <el-input v-model="passwordForm.realName" disabled/>
-            </el-form-item>
-            <el-form-item label="新密码" prop="newPassword">
-                <el-input
-                    v-model="passwordForm.newPassword"
-                    type="password"
-                    show-password
-                    placeholder="请输入新密码"
-                />
-            </el-form-item>
-            <el-form-item label="确认密码" prop="confirmPassword">
-                <el-input
-                    v-model="passwordForm.confirmPassword"
-                    type="password"
-                    show-password
-                    placeholder="请再次输入新密码"
-                />
-            </el-form-item>
-        </el-form>
-        <template #footer>
-            <div class="dialog-footer">
-                <el-button @click="passwordDialogVisible = false">取 消</el-button>
-                <el-button type="primary" @click="handlePasswordSubmit">确 定</el-button>
-            </div>
-        </template>
-    </el-dialog>
+            <el-form
+                :model="passwordForm"
+                :rules="passwordRules"
+                ref="passwordFormRef"
+                label-width="100px"
+            >
+                <el-form-item label="用户名">
+                    <el-input v-model="passwordForm.username" disabled/>
+                </el-form-item>
+                <el-form-item label="真实姓名">
+                    <el-input v-model="passwordForm.realName" disabled/>
+                </el-form-item>
+                <el-form-item label="新密码" prop="newPassword">
+                    <el-input
+                        v-model="passwordForm.newPassword"
+                        type="password"
+                        show-password
+                        placeholder="请输入新密码"
+                    />
+                </el-form-item>
+                <el-form-item label="确认密码" prop="confirmPassword">
+                    <el-input
+                        v-model="passwordForm.confirmPassword"
+                        type="password"
+                        show-password
+                        placeholder="请再次输入新密码"
+                    />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <div class="dialog-footer">
+                    <el-button @click="passwordDialogVisible = false">取 消</el-button>
+                    <el-button type="primary" @click="handlePasswordSubmit">确 定</el-button>
+                </div>
+            </template>
+        </el-dialog>
+    </div>
 </template>
 
 <script setup>
@@ -286,7 +300,7 @@ import {onMounted, reactive, ref} from 'vue';
 import {ElMessage, ElMessageBox} from 'element-plus';
 import {addUser, deleteUser, getUserPage, updateUser} from '@/api/user.js';
 import {getRoleList} from '@/api/role.js';
-import {Search, Plus, Delete, Edit, RefreshRight} from '@element-plus/icons-vue';
+import {Delete, Edit, Plus, RefreshRight, Search} from '@element-plus/icons-vue';
 
 // 响应式数据
 const userList = ref([]);
@@ -435,7 +449,7 @@ const getUserList = async () => {
         };
 
         const response = await getUserPage(params);
-        
+
         if (response.status === 200) {
             userList.value = response.data?.list || [];
             pagination.total = parseInt(response.data?.total) || 0; // 确保total是数字
@@ -609,7 +623,7 @@ const handleBatchDelete = async () => {
         ElMessage.warning('请选择要删除的用户');
         return;
     }
-    
+
     try {
         await ElMessageBox.confirm(
             `确定要删除选中的 ${selectedRows.value.length} 个用户吗？`,
@@ -620,10 +634,10 @@ const handleBatchDelete = async () => {
                 type: 'warning'
             }
         );
-        
+
         const ids = selectedRows.value.map(row => row.id).join(',');
         const response = await deleteUser(ids);
-        
+
         if (response.status === 200 && response.data === true) {
             ElMessage.success('批量删除成功');
             getUserList();
