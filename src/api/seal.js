@@ -23,3 +23,13 @@ export const getSealList = () => {
 export const deleteSeal = (ids) => {
   return apiClient.delete(`/v1/sealInfo/${ids}/delete`);
 };
+
+export const uploadSealImage = (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiClient.post('/v1/sealInfo/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
+};

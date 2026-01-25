@@ -107,7 +107,19 @@
                         </el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column prop="storageLocation" label="存放位置" min-width="120"/>
+                <el-table-column prop="imageUrl" label="印章图片" min-width="120" align="center">
+                    <template #default="{ row }">
+                        <el-image
+                            v-if="row.imageUrl"
+                            :src="row.imageUrl"
+                            :preview-src-list="[row.imageUrl]"
+                            fit="cover"
+                            style="width: 60px; height: 60px; border-radius: 4px;"
+                            preview-teleported
+                        />
+                        <span v-else class="text-gray-400">暂无图片</span>
+                    </template>
+                </el-table-column>
                 <el-table-column prop="status" label="状态" min-width="100" align="center">
                     <template #default="{ row }">
                         <el-tag :type="getStatusTagType(row.status)">
@@ -190,8 +202,21 @@
                         <el-option label="电子章" :value="2"/>
                     </el-select>
                 </el-form-item>
-                <el-form-item label="存放位置" prop="storageLocation">
-                    <el-input v-model="formData.storageLocation" placeholder="请输入存放位置"/>
+                <el-form-item label="印章图片" prop="imageUrl">
+                    <el-upload
+                        class="seal-image-uploader"
+                        :action="uploadAction"
+                        :headers="uploadHeaders"
+                        :show-file-list="false"
+                        :on-success="handleUploadSuccess"
+                        :before-upload="beforeUpload"
+                        :on-error="handleUploadError"
+                        accept="image/jpeg,image/jpg,image/png,image/gif"
+                    >
+                        <img v-if="formData.imageUrl" :src="formData.imageUrl" class="seal-image"/>
+                        <el-icon v-else class="seal-uploader-icon"><Plus /></el-icon>
+                    </el-upload>
+                    <div class="text-gray-500 text-xs mt-1">支持jpg、jpeg、png、gif格式，文件大小不超过10MB</div>
                 </el-form-item>
                 <el-form-item label="印章描述" prop="description">
                     <el-input
@@ -200,9 +225,6 @@
                         :rows="3"
                         placeholder="请输入印章描述"
                     />
-                </el-form-item>
-                <el-form-item label="印章图片" prop="imageUrl">
-                    <el-input v-model="formData.imageUrl" placeholder="请输入印章图片URL"/>
                 </el-form-item>
                 <el-form-item label="状态" prop="status">
                     <el-select v-model="formData.status" placeholder="请选择状态" style="width: 100%">
@@ -255,8 +277,12 @@ const formData = reactive({
     sealType: undefined,
     description: '',
     imageUrl: '',
-    storageLocation: '',
     status: 1
+});
+
+const uploadAction = ref(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:9090/api'}/v1/sealInfo/upload`);
+const uploadHeaders = ref({
+    'Authorization': `Bearer ${localStorage.getItem('token')}`
 });
 
 const formRules = {
@@ -408,9 +434,37 @@ const resetFormData = () => {
         sealType: undefined,
         description: '',
         imageUrl: '',
-        storageLocation: '',
         status: 1
     });
+};
+
+const beforeUpload = (file) => {
+    const isImage = file.type === 'image/jpeg' || file.type === 'image/jpg' || file.type === 'image/png' || file.type === 'image/gif';
+    const isLt10M = file.size / 1024 / 1024 < 10;
+
+    if (!isImage) {
+        ElMessage.error('只能上传jpg、jpeg、png、gif格式的图片！');
+        return false;
+    }
+    if (!isLt10M) {
+        ElMessage.error('上传图片大小不能超过10MB！');
+        return false;
+    }
+    return true;
+};
+
+const handleUploadSuccess = (response) => {
+    if (response.status === 200 && response.data) {
+        formData.imageUrl = response.data;
+        ElMessage.success('图片上传成功');
+    } else {
+        ElMessage.error(response.message || '图片上传失败');
+    }
+};
+
+const handleUploadError = (error) => {
+    console.error('图片上传失败:', error);
+    ElMessage.error('图片上传失败');
 };
 
 const handleSelectionChange = (selection) => {
@@ -449,5 +503,35 @@ onMounted(() => {
 <style scoped>
 .dialog-footer {
     text-align: right;
+}
+
+.seal-image-uploader {
+    border: 1px dashed #d9d9d9;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.seal-image-uploader:hover {
+    border-color: #409eff;
+}
+
+.seal-uploader-icon {
+    font-size: 28px;
+    color: #8c939d;
+}
+
+.seal-image {
+    width: 120px;
+    height: 120px;
+    display: block;
+    object-fit: cover;
 }
 </style>
