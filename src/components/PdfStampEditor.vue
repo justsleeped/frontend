@@ -13,24 +13,37 @@
                     <el-empty description="请先上传PDF文件"></el-empty>
                 </div>
                 <div v-show="pdfUrl && !loading && !pdfError" class="pdf-wrapper">
-                    <canvas ref="pdfCanvas" class="pdf-canvas"></canvas>
                     <div
-                        v-for="(stamp, index) in stamps"
-                        :key="index"
-                        class="stamp-overlay"
-                        :style="getStampStyle(stamp)"
-                        @mousedown="handleStampMouseDown($event, index)"
+                        v-for="(pageData, pageIndex) in pdfPages"
+                        :key="pageIndex"
+                        class="pdf-page-wrapper"
+                        :ref="el => { if (el) pdfPageRefs[pageIndex] = el }"
                     >
-                        <img :src="sealImageUrl" alt="印章" class="stamp-image" />
-                        <div class="stamp-handles">
-                            <div class="resize-handle nw" @mousedown.stop="handleResizeStart('nw', index, $event)"></div>
-                            <div class="resize-handle ne" @mousedown.stop="handleResizeStart('ne', index, $event)"></div>
-                            <div class="resize-handle sw" @mousedown.stop="handleResizeStart('sw', index, $event)"></div>
-                            <div class="resize-handle se" @mousedown.stop="handleResizeStart('se', index, $event)"></div>
-                        </div>
-                        <div class="stamp-delete" @click.stop="handleDeleteStamp(index)">
-                            <el-icon><Close /></el-icon>
-                        </div>
+                        <canvas
+                            :ref="el => { if (el) pdfCanvasRefs[pageIndex] = el }"
+                            class="pdf-canvas"
+                            :width="pageData.width"
+                            :height="pageData.height"
+                        ></canvas>
+                        <template v-for="(stamp, index) in stamps" :key="index">
+                            <div
+                                v-if="stamp && stamp.pageIndex !== undefined && stamp.pageIndex === pageIndex"
+                                class="stamp-overlay"
+                                :style="getStampStyle(stamp, pageIndex)"
+                                @mousedown="handleStampMouseDown($event, index)"
+                            >
+                                <img :src="sealImageUrl" alt="印章" class="stamp-image" />
+                                <div class="stamp-handles">
+                                    <div class="resize-handle nw" @mousedown.stop="handleResizeStart('nw', index, $event)"></div>
+                                    <div class="resize-handle ne" @mousedown.stop="handleResizeStart('ne', index, $event)"></div>
+                                    <div class="resize-handle sw" @mousedown.stop="handleResizeStart('sw', index, $event)"></div>
+                                    <div class="resize-handle se" @mousedown.stop="handleResizeStart('se', index, $event)"></div>
+                                </div>
+                                <div class="stamp-delete" @click.stop="handleDeleteStamp(index)">
+                                    <el-icon><Close /></el-icon>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -88,7 +101,7 @@ const props = defineProps({
         default: ''
     },
     applyId: {
-        type: Number,
+        type: [String, Number],
         default: null
     }
 });
@@ -96,7 +109,8 @@ const props = defineProps({
 const emit = defineEmits(['stamp-success']);
 
 const pdfContainer = ref(null);
-const pdfCanvas = ref(null);
+const pdfPageRefs = ref([]);
+const pdfCanvasRefs = ref([]);
 const loading = ref(false);
 const pdfError = ref(false);
 const showStampOverlay = ref(false);
@@ -104,28 +118,64 @@ const stamped = ref(false);
 const sealImageAspectRatio = ref(1);
 
 const stamps = reactive([]);
+const pdfPages = reactive([]);
 
 const addStamp = () => {
-    if (!pdfCanvas.value || !pdfContainer.value) return;
+    if (!pdfContainer.value || pdfPageRefs.value.length === 0) return;
 
-    const canvas = pdfCanvas.value;
     const container = pdfContainer.value;
+    const containerRect = container.getBoundingClientRect();
+    const scrollTop = container.scrollTop;
+    const scrollLeft = container.scrollLeft;
+
+    const containerCenterX = scrollLeft + containerRect.width / 2;
+    const containerCenterY = scrollTop + containerRect.height / 2;
+
+    let targetPageIndex = 0;
+    let minDistance = Infinity;
+
+    for (let i = 0; i < pdfPageRefs.value.length; i++) {
+        const pageWrapper = pdfPageRefs.value[i];
+        if (!pageWrapper) continue;
+
+        const pageRect = pageWrapper.getBoundingClientRect();
+        const pageCenterX = pageRect.left + pageRect.width / 2;
+        const pageCenterY = pageRect.top + pageRect.height / 2;
+
+        const distance = Math.sqrt(
+            Math.pow(pageCenterX - containerCenterX, 2) +
+            Math.pow(pageCenterY - containerCenterY, 2)
+        );
+
+        if (distance < minDistance) {
+            minDistance = distance;
+            targetPageIndex = i;
+        }
+    }
+
+    if (!pdfCanvasRefs.value[targetPageIndex] || !pdfPageRefs.value[targetPageIndex]) return;
+
+    const canvas = pdfCanvasRefs.value[targetPageIndex];
+    const pageWrapper = pdfPageRefs.value[targetPageIndex];
 
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
 
-    const scrollTop = container.scrollTop;
-    const scrollLeft = container.scrollLeft;
-    const containerWidth = container.clientWidth;
-    const containerHeight = container.clientHeight;
+    const centerX = scrollLeft + containerRect.width / 2;
+    const centerY = scrollTop + containerRect.height / 2;
 
-    const centerX = scrollLeft + containerWidth / 2;
-    const centerY = scrollTop + containerHeight / 2;
+    const pageRect = pageWrapper.getBoundingClientRect();
+    const pageTop = pageRect.top + scrollTop;
+    const pageLeft = pageRect.left + scrollLeft;
 
-    const xPercent = (centerX / canvasWidth) * 100;
-    const yPercent = (centerY / canvasHeight) * 100;
+    const relativeX = centerX - pageLeft;
+    const relativeY = centerY - pageTop;
+
+    const xPercent = (relativeX / canvasWidth) * 100;
+    const yPercent = (relativeY / canvasHeight) * 100;
 
     const newStamp = {
+        pageIndex: targetPageIndex,
         x: Math.max(5, Math.min(95, xPercent)),
         y: Math.max(5, Math.min(95, yPercent)),
         width: 15,
@@ -135,10 +185,10 @@ const addStamp = () => {
     showStampOverlay.value = true;
 };
 
-const getStampStyle = (stamp) => {
-    if (!pdfCanvas.value) return {};
+const getStampStyle = (stamp, pageIndex) => {
+    const canvas = pdfCanvasRefs.value[pageIndex];
+    if (!canvas) return {};
 
-    const canvas = pdfCanvas.value;
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
 
@@ -181,6 +231,9 @@ const loadPdf = async () => {
 
     loading.value = true;
     pdfError.value = false;
+    pdfPages.length = 0;
+    pdfPageRefs.value = [];
+    pdfCanvasRefs.value = [];
 
     try {
         await nextTick();
@@ -193,27 +246,42 @@ const loadPdf = async () => {
         loadingTask = pdfjsLib.getDocument(props.pdfUrl);
         pdfDoc = await loadingTask.promise;
 
-        const page = await pdfDoc.getPage(1);
-        const viewport = page.getViewport({ scale: 1.5 });
+        const numPages = pdfDoc.numPages;
+
+        for (let i = 1; i <= numPages; i++) {
+            const page = await pdfDoc.getPage(i);
+            const viewport = page.getViewport({ scale: 1.5 });
+
+            pdfPages.push({
+                pageNum: i,
+                width: viewport.width,
+                height: viewport.height
+            });
+        }
 
         await nextTick();
 
-        const canvas = pdfCanvas.value;
-        if (!canvas) {
-            throw new Error('Canvas element not found');
+        for (let i = 0; i < numPages; i++) {
+            const canvas = pdfCanvasRefs.value[i];
+            if (!canvas) continue;
+
+            const page = await pdfDoc.getPage(i + 1);
+            const viewport = page.getViewport({ scale: 1.5 });
+
+            const context = canvas.getContext('2d');
+
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+
+            const renderContext = {
+                canvasContext: context,
+                viewport: viewport
+            };
+
+            await page.render(renderContext).promise;
         }
 
-        const context = canvas.getContext('2d');
-
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
-
-        const renderContext = {
-            canvasContext: context,
-            viewport: viewport
-        };
-
-        await page.render(renderContext).promise;
+        await nextTick();
 
         if (props.sealImageUrl) {
             const img = new Image();
@@ -224,6 +292,12 @@ const loadPdf = async () => {
         }
 
         showStampOverlay.value = true;
+
+        stamps.forEach((stamp, index) => {
+            if (stamp.pageIndex === undefined || stamp.pageIndex === null) {
+                stamps[index].pageIndex = 0;
+            }
+        });
     } catch (error) {
         console.error('PDF加载失败:', error);
         pdfError.value = true;
@@ -247,11 +321,11 @@ const handleStampMouseDown = (e, index) => {
     dragStartX = e.clientX;
     dragStartY = e.clientY;
 
-    const canvas = pdfCanvas.value;
+    const stamp = stamps[index];
+    const canvas = pdfCanvasRefs.value[stamp.pageIndex];
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
 
-    const stamp = stamps[index];
     initialStampX = (stamp.x / 100) * canvasWidth;
     initialStampY = (stamp.y / 100) * canvasHeight;
 
@@ -262,7 +336,8 @@ const handleStampMouseDown = (e, index) => {
 const handleDrag = (e) => {
     if (!isDragging || currentStampIndex === -1) return;
 
-    const canvas = pdfCanvas.value;
+    const stamp = stamps[currentStampIndex];
+    const canvas = pdfCanvasRefs.value[stamp.pageIndex];
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
 
@@ -290,11 +365,11 @@ const handleResizeStart = (direction, index, e) => {
     dragStartX = e.clientX;
     dragStartY = e.clientY;
 
-    const canvas = pdfCanvas.value;
+    const stamp = stamps[index];
+    const canvas = pdfCanvasRefs.value[stamp.pageIndex];
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
 
-    const stamp = stamps[index];
     initialStampX = (stamp.x / 100) * canvasWidth;
     initialStampY = (stamp.y / 100) * canvasHeight;
     initialStampWidth = (stamp.width / 100) * canvasWidth;
@@ -307,7 +382,8 @@ const handleResizeStart = (direction, index, e) => {
 const handleResize = (e) => {
     if (!isResizing || currentStampIndex === -1) return;
 
-    const canvas = pdfCanvas.value;
+    const stamp = stamps[currentStampIndex];
+    const canvas = pdfCanvasRefs.value[stamp.pageIndex];
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
 
@@ -466,15 +542,22 @@ onBeforeUnmount(() => {
     background: #f5f7fa;
     overflow: auto;
     display: flex;
-    align-items: flex-start;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     padding: 20px;
 }
 
 .pdf-wrapper {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.pdf-page-wrapper {
+    position: relative;
     display: inline-block;
-    margin: auto;
 }
 
 .pdf-canvas {
