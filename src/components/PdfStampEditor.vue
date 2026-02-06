@@ -68,13 +68,7 @@
                         <el-icon>
                             <Stamp/>
                         </el-icon>
-                        确认盖章
-                    </el-button>
-                    <el-button type="success" @click="handleDownload" :disabled="!stamped" class="w-full">
-                        <el-icon>
-                            <Download/>
-                        </el-icon>
-                        下载PDF
+                        确认盖章并下载
                     </el-button>
                     <p class="stamp-count text-center">当前印章数量: {{ stamps.length }}</p>
                 </div>
@@ -87,8 +81,8 @@
 <script setup>
 import { reactive, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { ElMessage } from 'element-plus';
-import { Loading, Plus, Close, Stamp, Download } from '@element-plus/icons-vue';
-import { stampPdf, downloadStampedPdf } from '@/api/sealApply.js';
+import { Loading, Plus, Close, Stamp } from '@element-plus/icons-vue';
+import { downloadStampedPdf } from '@/api/sealApply.js';
 import * as pdfjsLib from 'pdfjs-dist';
 
 const props = defineProps({
@@ -454,34 +448,6 @@ const handleStamp = async () => {
             stamps: stamps
         };
 
-        const response = await stampPdf(formData);
-        if (response.status === 200) {
-            ElMessage.success('盖章成功，现在可以下载PDF了');
-            stamped.value = true;
-            emit('stamp-success', formData);
-        } else {
-            ElMessage.error(response.statusText || '盖章失败');
-        }
-    } catch (error) {
-        console.error('盖章失败:', error);
-        ElMessage.error('盖章失败');
-    }
-};
-
-const handleDownload = async () => {
-    if (stamps.length === 0) {
-        ElMessage.warning('请先添加印章');
-        return;
-    }
-
-    try {
-        const formData = {
-            applyId: props.applyId,
-            pdfUrl: props.pdfUrl,
-            sealImageUrl: props.sealImageUrl,
-            stamps: stamps
-        };
-
         const response = await downloadStampedPdf(formData);
         const blob = new Blob([response], { type: 'application/pdf' });
         const url = window.URL.createObjectURL(blob);
@@ -492,9 +458,13 @@ const handleDownload = async () => {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
+
+        ElMessage.success('盖章成功，PDF已下载');
+        stamped.value = true;
+        emit('stamp-success', formData);
     } catch (error) {
-        console.error('下载失败:', error);
-        ElMessage.error('下载失败');
+        console.error('盖章失败:', error);
+        ElMessage.error('盖章失败');
     }
 };
 

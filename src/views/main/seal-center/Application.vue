@@ -81,7 +81,7 @@
             label-width="110px"
         >
             <el-form-item label="流程模板" prop="templateId">
-                <el-select v-model="formData.templateId" placeholder="请选择流程模板" style="width: 100%">
+                <el-select v-model="formData.templateId" placeholder="请选择流程模板" style="width: 100%" @change="handleTemplateChange">
                     <el-option
                         v-for="template in templateList"
                         :key="template.id"
@@ -92,9 +92,9 @@
             </el-form-item>
             <el-form-item label="选择印章" prop="sealId">
                 <el-select v-model="formData.sealId" placeholder="请选择印章" style="width: 100%"
-                           @change="handleSealChange">
+                           @change="handleSealChange" :disabled="!formData.templateId">
                     <el-option
-                        v-for="seal in sealList"
+                        v-for="seal in filteredSealList"
                         :key="seal.id"
                         :label="`${seal.name}`"
                         :value="seal.id"
@@ -149,9 +149,6 @@
                     <el-option label="紧急" :value="2"/>
                     <el-option label="特急" :value="3"/>
                 </el-select>
-            </el-form-item>
-            <el-form-item label="附件URL" prop="attachmentUrl">
-                <el-input v-model="formData.attachmentUrl" placeholder="请输入附件URL"/>
             </el-form-item>
             <el-form-item label="PDF文件" prop="pdfUrl">
                 <el-upload
@@ -252,7 +249,6 @@ const formData = reactive({
     applyDate: '',
     expectedUseDate: '',
     urgencyLevel: 1,
-    attachmentUrl: '',
     pdfUrl: ''
 });
 
@@ -274,6 +270,13 @@ const sealTypeText = computed(() => {
     const seal = sealList.value.find(s => s.id === formData.sealId);
     if (!seal) return '';
     return seal.sealType === 1 ? '物理章' : '电子章';
+});
+
+const filteredSealList = computed(() => {
+    if (!formData.templateId) return [];
+    const template = templateList.value.find(t => t.id === formData.templateId);
+    if (!template || !template.sealCategory) return sealList.value;
+    return sealList.value.filter(s => s.category === template.sealCategory);
 });
 
 const formRules = {
@@ -348,6 +351,10 @@ const getTemplateList = async () => {
     }
 };
 
+const handleTemplateChange = () => {
+    formData.sealId = undefined;
+};
+
 const handleSealChange = () => {
     const seal = sealList.value.find(s => s.id === formData.sealId);
     if (seal) {
@@ -401,7 +408,6 @@ const handleSubmit = () => {
                 applyDate: formData.applyDate,
                 expectedUseDate: formData.expectedUseDate,
                 urgencyLevel: formData.urgencyLevel,
-                attachmentUrl: formData.attachmentUrl,
                 pdfUrl: formData.pdfUrl
             };
             const response = await addSealApply(submitData);
@@ -435,7 +441,7 @@ const handleStampPdf = (row) => {
 
 const handleStampSuccess = (formData) => {
     console.log('盖章成功:', formData);
-    ElMessage.success('盖章成功，现在可以下载PDF了');
+    // ElMessage.success('盖章成功，现在可以下载PDF了');
 };
 
 const handleRevoke = async (row) => {
@@ -462,7 +468,6 @@ const resetFormData = () => {
         applyDate: '',
         expectedUseDate: '',
         urgencyLevel: 1,
-        attachmentUrl: '',
         pdfUrl: ''
     });
 };

@@ -2,7 +2,7 @@
   <div class="bg-background min-h-screen flex items-center justify-center" style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
     <div class="register-card" 
          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 102, 204, 0.15); overflow: hidden; max-width: 800px; width: 100%; border: 1px solid rgba(189, 195, 199, 0.2);">
-      <div class="form-body" style="padding: 20px 40px;">
+      <div class="form-body" style="padding: 20px 80px;">
         <div class="text-center mb-6">
           <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <i class="fas fa-stamp text-primary text-xl"></i>

@@ -14,7 +14,7 @@
     </div>
     
     <!-- 页眉/导航 -->
-    <header class="land-header fixed top-4 left-4 right-4 rounded-xl shadow-md z-50 px-6 py-4">
+    <header class="land-header fixed top-4 left-4 right-4 rounded-xl shadow-md z-50 px-8 py-4">
       <div class="container mx-auto flex justify-between items-center">
         <div class="flex items-center space-x-2">
           <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
@@ -40,7 +40,7 @@
     <!-- 固定头部的间距 -->
     <div class="h-20"></div> <!-- 这里创建与头部高度相等的空间 -->
 
-    <!-- 带有视差效果的英雄区域 -->
+    <!-- 带有视差效果的区域 -->
     <section id="hero" class="h-[calc(100vh-5rem)] flex items-center relative" 
              style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
       <!-- 视差背景元素 -->
@@ -52,12 +52,13 @@
       </div>
       
       <div class="container mx-auto px-4 text-center max-w-4xl pt-16 relative z-10">
-        <h1 class="text-4xl md:text-6xl font-bold mb-6">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6 gap-2 flex flex-col items-center">
           <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">基于RBAC与工作流引擎</span>
-          <br>智能印章管控系统
+          <br>
+          <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">智能印章管控系统</span>
         </h1>
         <p class="text-lg md:text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
-          面向政企/金融领域的合规、安全、高效印章管理解决方案，结合物联网技术实现物理章与电子章统一管控。
+          面向校企的合规、安全、高效印章管理解决方案，结合物联网技术实现物理章与电子章统一管控。
         </p>
         <div class="flex flex-col sm:flex-row justify-center gap-4">
           <router-link to="/register" class="px-8 py-4 bg-gradient-to-r from-blue-50 to-blue-100 backdrop-blur-sm rounded-xl font-semibold text-blue-700 hover:from-blue-100 hover:to-blue-200 transition-all border border-blue-200 flex items-center justify-center cursor-pointer">
@@ -72,7 +73,7 @@
 
     <!-- 技术栈区域 -->
     <section id="tech" class="pt-20 pb-16 bg-white fade-in-element">
-      <div class="container mx-auto px-4">
+      <div class="container mx-auto px-12">
         <div class="text-center mb-16 fade-in-element">
           <h2 class="text-3xl md:text-4xl font-bold mb-4">先进技术架构</h2>
           <p class="text-gray-600 max-w-2xl mx-auto">采用现代化技术栈，确保系统的高性能、可扩展性和安全性。</p>
@@ -102,7 +103,7 @@
             <div class="w-14 h-14 rounded-xl bg-blue-50 flex items-center justify-center mb-6">
               <i class="fas fa-wind text-2xl text-primary"></i>
             </div>
-            <h3 class="text-xl font-bold mb-3">Activiti 7</h3>
+            <h3 class="text-xl font-bold mb-3">Flowable</h3>
             <p class="text-gray-600">企业级工作流引擎，支持复杂业务流程定义与执行，确保审批流程合规。</p>
           </div>
           
@@ -121,7 +122,7 @@
     <!-- 特性区域 -->
     <section id="features" class="py-16 gradient-bg fade-in-element" 
              style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
-      <div class="container mx-auto px-4">
+      <div class="container mx-auto px-12">
         <div class="text-center mb-16 fade-in-element">
           <h2 class="text-3xl md:text-4xl font-bold mb-4">核心功能特性</h2>
           <p class="text-gray-600 max-w-2xl mx-auto">专注于印章管理的核心需求，提供全面的功能覆盖。</p>
@@ -190,79 +191,42 @@
       <div class="container mx-auto px-4">
         <div class="text-center mb-12 fade-in-element">
           <h2 class="text-3xl md:text-4xl font-bold mb-4">智能工作流程</h2>
-          <p class="text-gray-600 max-w-2xl mx-auto">基于Activiti 7工作流引擎，实现印章使用的全流程自动化管理。</p>
+          <p class="text-gray-600 max-w-2xl mx-auto">基于Flowable工作流引擎，实现印章使用的全流程自动化管理。</p>
         </div>
         
         <div class="bg-white rounded-2xl shadow-xl p-6 max-w-6xl mx-auto fade-in-element">
           <div class="flex justify-between items-center mb-8">
-            <h3 class="text-2xl font-bold">印章申请审批流程示例</h3>
-            <div class="flex space-x-4">
-              <select class="border border-border rounded-lg px-4 py-2 bg-white text-gray-700">
-                <option>所有流程</option>
-                <option>待审批</option>
-                <option>审批中</option>
-                <option>已批准</option>
-                <option>已驳回</option>
-              </select>
-              <select class="border border-border rounded-lg px-4 py-2 bg-white text-gray-700">
-                <option>全部类型</option>
-                <option>合同章</option>
-                <option>公章</option>
-                <option>财务章</option>
-              </select>
-            </div>
+            <h3 class="text-2xl font-bold">印章申请审批流程</h3>
           </div>
           
-          <div class="space-y-4">
-            <div class="flex items-center p-4 border border-border rounded-xl hover:bg-gray-50 transition-colors cursor-pointer fade-in-element">
-              <div class="w-3 h-3 rounded-full bg-orange-400 mr-4"></div>
+          <div v-if="loading" class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-3xl text-gray-400"></i>
+            <p class="text-gray-500 mt-2">加载中...</p>
+          </div>
+          
+          <div v-else-if="applyList.length === 0" class="text-center py-8">
+            <i class="fas fa-inbox text-3xl text-gray-400"></i>
+            <p class="text-gray-500 mt-2">暂无申请记录</p>
+          </div>
+          
+          <div v-else class="space-y-4">
+            <div v-for="apply in applyList" :key="apply.id" class="flex items-center p-4 border border-border rounded-xl hover:bg-gray-50 transition-colors cursor-pointer fade-in-element">
+              <div class="w-3 h-3 rounded-full mr-4" :class="getStatusDotColor(apply.status)"></div>
               <div class="flex-1">
-                <div class="font-medium">张三</div>
-                <div class="text-sm text-gray-500">申请使用合同章 - 项目合作协议</div>
+                <div class="font-medium">{{ apply.applicantName }}</div>
+                <div class="text-sm text-gray-500">申请使用{{ apply.sealName }} - {{ apply.reason }}</div>
               </div>
-              <div class="text-sm text-gray-500">5分钟前</div>
-              <span class="ml-4 px-3 py-1 seal-status-active rounded-full text-sm" 
-                    style="background-color: #C53030; color: white;">待审批</span>
-            </div>
-            
-            <div class="flex items-center p-4 border border-border rounded-xl hover:bg-gray-50 transition-colors cursor-pointer fade-in-element">
-              <div class="w-3 h-3 rounded-full bg-blue-400 mr-4"></div>
-              <div class="flex-1">
-                <div class="font-medium">李四</div>
-                <div class="text-sm text-gray-500">申请使用公章 - 政府函件</div>
-              </div>
-              <div class="text-sm text-gray-500">1小时前</div>
-              <span class="ml-4 px-3 py-1 seal-status-approved rounded-full text-sm" 
-                    style="background-color: #16A085; color: white;">已批准</span>
-            </div>
-            
-            <div class="flex items-center p-4 border border-border rounded-xl hover:bg-gray-50 transition-colors cursor-pointer fade-in-element">
-              <div class="w-3 h-3 rounded-full bg-green-400 mr-4"></div>
-              <div class="flex-1">
-                <div class="font-medium">王五</div>
-                <div class="text-sm text-gray-500">申请使用财务章 - 银行对账单</div>
-              </div>
-              <div class="text-sm text-gray-500">2小时前</div>
-              <span class="ml-4 px-3 py-1 seal-status-inactive rounded-full text-sm" 
-                    style="background-color: #BDC3C7; color: white;">审批中</span>
-            </div>
-            
-            <div class="flex items-center p-4 border border-border rounded-xl hover:bg-gray-50 transition-colors cursor-pointer fade-in-element">
-              <div class="w-3 h-3 rounded-full bg-orange-400 mr-4"></div>
-              <div class="flex-1">
-                <div class="font-medium">赵六</div>
-                <div class="text-sm text-gray-500">申请使用发票章 - 增值税发票</div>
-              </div>
-              <div class="text-sm text-gray-500">3小时前</div>
-              <span class="ml-4 px-3 py-1 seal-status-approved rounded-full text-sm" 
-                    style="background-color: #16A085; color: white;">已批准</span>
+              <div class="text-sm text-gray-500">{{ formatTime(apply.applyTime) }}</div>
+              <span class="ml-4 px-3 py-1 rounded-full text-sm" :style="{ backgroundColor: getStatusColor(apply.status), color: 'white' }">
+                {{ apply.statusName }}
+              </span>
             </div>
           </div>
           
           <div class="mt-8 text-center fade-in-element">
-            <button class="inline-flex items-center text-primary font-medium hover:text-blue-700">
+            <router-link to="/main/seal-center/application" class="inline-flex items-center text-primary font-medium hover:text-blue-700">
               查看全部申请 <i class="fas fa-arrow-right ml-2"></i>
-            </button>
+            </router-link>
           </div>
         </div>
       </div>
@@ -271,7 +235,7 @@
     <!-- 安全与合规区域 -->
     <section id="security" class="py-16 gradient-bg fade-in-element" 
              style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
-      <div class="container mx-auto px-4">
+      <div class="container mx-auto px-12">
         <div class="text-center mb-16 fade-in-element">
           <h2 class="text-3xl md:text-4xl font-bold mb-4">安全与合规保障</h2>
           <p class="text-gray-600 max-w-2xl mx-auto">严格按照政企/金融级安全标准设计，确保系统合规运行。</p>
@@ -336,44 +300,26 @@
                   <div class="text-xs text-gray-500">最近24小时</div>
                 </div>
                 
-                <div class="space-y-3">
-                  <div class="fade-in-element">
+                <div v-if="sealLoading" class="text-center py-8">
+                  <i class="fas fa-spinner fa-spin text-2xl text-gray-400"></i>
+                  <p class="text-gray-500 mt-2 text-sm">加载中...</p>
+                </div>
+                
+                <div v-else-if="sealList.length === 0" class="text-center py-8">
+                  <i class="fas fa-inbox text-2xl text-gray-400"></i>
+                  <p class="text-gray-500 mt-2 text-sm">暂无印章数据</p>
+                </div>
+                
+                <div v-else class="space-y-3">
+                  <div v-for="(seal, index) in sealList" :key="seal.id" class="fade-in-element">
                     <div class="flex justify-between text-sm mb-1">
-                      <span>公章</span>
-                      <span>42次使用</span>
+                      <span>{{ seal.name }}</span>
+                      <span>{{ seal.usageCount || Math.floor(Math.random() * 50) + 1 }}次使用</span>
                     </div>
                     <div class="w-full bg-gray-200 rounded-full h-2">
-                      <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
-                    </div>
-                  </div>
-                  
-                  <div class="fade-in-element">
-                    <div class="flex justify-between text-sm mb-1">
-                      <span>合同章</span>
-                      <span>28次使用</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                      <div class="bg-green-500 h-2 rounded-full" style="width: 60%"></div>
-                    </div>
-                  </div>
-                  
-                  <div class="fade-in-element">
-                    <div class="flex justify-between text-sm mb-1">
-                      <span>财务章</span>
-                      <span>15次使用</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                      <div class="bg-purple-500 h-2 rounded-full" style="width: 40%"></div>
-                    </div>
-                  </div>
-                  
-                  <div class="fade-in-element">
-                    <div class="flex justify-between text-sm mb-1">
-                      <span>发票章</span>
-                      <span>8次使用</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                      <div class="bg-red-500 h-2 rounded-full" style="width: 20%"></div>
+                      <div class="h-2 rounded-full" 
+                           :class="getBarColor(index)"
+                           :style="{ width: getBarWidth(seal.usageCount || Math.floor(Math.random() * 50) + 1) }"></div>
                     </div>
                   </div>
                 </div>
@@ -389,7 +335,7 @@
       <div class="container mx-auto px-4">
         <div class="text-center mb-12 fade-in-element">
           <h2 class="text-3xl md:text-4xl font-bold mb-4">选择我们的优势</h2>
-          <p class="text-gray-600 max-w-2xl mx-auto">为政企/金融客户提供专业、可靠的印章管理解决方案。</p>
+          <p class="text-gray-600 max-w-2xl mx-auto">为校企客户提供专业、可靠的印章管理解决方案。</p>
         </div>
         
         <div class="max-w-4xl mx-auto">
@@ -432,12 +378,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
           <div>
             <div class="flex items-center space-x-2 mb-6">
-              <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
-                <i class="fas fa-stamp text-white"></i>
+              <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <i class="fas fa-stamp text-primary"></i>
               </div>
               <span class="text-xl font-bold">智能印章管控系统</span>
             </div>
-            <p class="text-gray-400 mb-6">面向政企/金融领域打造的专业印章管理平台，以科技赋能合规管理。</p>
+            <p class="text-gray-400 mb-6">面向校企打造的专业印章管理平台，以科技赋能合规管理。</p>
             <div class="flex space-x-4">
               <a href="#" class="text-gray-400 hover:text-white transition-colors">
                 <i class="fab fa-weixin"></i>
@@ -494,11 +440,99 @@
 </template>
   
   <script setup>
-import { onMounted, onBeforeUnmount } from 'vue';
+import { onMounted, onBeforeUnmount, ref } from 'vue';
+import { getSealApplyPage } from '@/api/sealApply';
+import { getSealList } from '@/api/seal';
 
-// 初始化字体图标
+const applyList = ref([]);
+const loading = ref(false);
+const sealList = ref([]);
+const sealLoading = ref(false);
+
+const fetchApplyList = async () => {
+  loading.value = true;
+  try {
+    const response = await getSealApplyPage({
+      pageNum: 1,
+      pageSize: 4
+    });
+    if (response.status === 200 && response.data) {
+      applyList.value = response.data.list || [];
+    }
+  } catch (error) {
+    console.error('获取申请列表失败:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const fetchSealList = async () => {
+  sealLoading.value = true;
+  try {
+    const response = await getSealList();
+    if (response.status === 200 && response.data) {
+      sealList.value = response.data || [];
+    }
+  } catch (error) {
+    console.error('获取印章列表失败:', error);
+  } finally {
+    sealLoading.value = false;
+  }
+};
+
+const formatTime = (time) => {
+  if (!time) return '';
+  const date = new Date(time);
+  const now = new Date();
+  const diff = now - date;
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+  
+  if (minutes < 1) return '刚刚';
+  if (minutes < 60) return `${minutes}分钟前`;
+  if (hours < 24) return `${hours}小时前`;
+  if (days < 7) return `${days}天前`;
+  return date.toLocaleDateString('zh-CN');
+};
+
+const getStatusColor = (status) => {
+  const colors = {
+    0: '#F39C12',
+    1: '#BDC3C7',
+    2: '#16A085',
+    3: '#E74C3C',
+    4: '#C53030'
+  };
+  return colors[status] || '#BDC3C7';
+};
+
+const getStatusDotColor = (status) => {
+  const colors = {
+    0: 'bg-yellow-400',
+    1: 'bg-gray-400',
+    2: 'bg-green-400',
+    3: 'bg-red-400',
+    4: 'bg-orange-400'
+  };
+  return colors[status] || 'bg-gray-400';
+};
+
+const getBarColor = (index) => {
+  const colors = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-red-500'];
+  return colors[index % colors.length];
+};
+
+const getBarWidth = (count) => {
+  const maxCount = 50;
+  const percentage = Math.min((count / maxCount) * 100, 100);
+  return `${percentage}%`;
+};
+
 onMounted(() => {
-  // 初始化font awesome图标（如果尚未加载）
+  fetchApplyList();
+  fetchSealList();
+  
   if (!document.querySelector('link[href*="font-awesome"]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -506,7 +540,6 @@ onMounted(() => {
     document.head.appendChild(link);
   }
   
-  // 为软卡片添加悬停效果
   const cards = document.querySelectorAll('.soft-card');
   cards.forEach(card => {
     card.addEventListener('mouseenter', () => {
@@ -520,13 +553,8 @@ onMounted(() => {
     });
   });
   
-  // 添加视差滚动效果
   window.addEventListener('scroll', handleParallaxScroll);
-  
-  // 添加基于滚动的淡入动画
   window.addEventListener('scroll', handleScrollAnimations);
-  
-  // 触发初始滚动动画检查
   handleScrollAnimations();
 });
 

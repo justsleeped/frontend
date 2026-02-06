@@ -38,6 +38,73 @@
           </el-descriptions-item>
           <el-descriptions-item v-if="data.rejectReason" label="拒绝原因" :span="2">{{ data.rejectReason }}</el-descriptions-item>
         </el-descriptions>
+
+        <h3 class="panel-title mt-4">区块链存证</h3>
+        <div class="blockchain-container" v-loading="evidenceLoading">
+          <div v-if="!evidenceList || evidenceList.length === 0" class="empty-evidence">
+            <el-empty description="暂无存证记录"></el-empty>
+          </div>
+          <div v-else class="evidence-list">
+            <div
+              v-for="evidence in evidenceList"
+              :key="evidence.id"
+              class="evidence-item"
+            >
+              <div class="evidence-header">
+                <div class="evidence-type">
+                  <el-tag :type="getEvidenceTypeTag(evidence.businessType)" size="small">
+                    {{ evidence.businessTypeName }}
+                  </el-tag>
+                </div>
+                <div class="evidence-no">
+                  <span class="label">存证编号：</span>
+                  <span class="value">{{ evidence.evidenceNo }}</span>
+                </div>
+              </div>
+              <div class="evidence-info">
+                <div class="info-row">
+                  <span class="label">区块高度：</span>
+                  <span class="value">{{ evidence.blockHeight }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">存证时间：</span>
+                  <span class="value">{{ formatTime(evidence.timestamp) }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">操作人：</span>
+                  <span class="value">{{ evidence.operatorName || '-' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">数据哈希：</span>
+                  <span class="value hash">{{ evidence.dataHash }}</span>
+                </div>
+              </div>
+              <div class="evidence-verify">
+                <div class="verify-status">
+                  <span class="label">验证状态：</span>
+                  <el-tag
+                    :type="evidence.verifyStatus === 1 ? 'success' : (evidence.verifyStatus === 2 ? 'danger' : 'info')"
+                    size="small"
+                  >
+                    {{ evidence.verifyStatusName }}
+                  </el-tag>
+                </div>
+                <div v-if="evidence.verifyTime" class="verify-time">
+                  <span class="label">验证时间：</span>
+                  <span class="value">{{ formatTime(evidence.verifyTime) }}</span>
+                </div>
+                <el-button
+                  size="small"
+                  type="primary"
+                  @click="handleVerify(evidence)"
+                  :loading="verifying && verifyingEvidenceId === evidence.id"
+                >
+                  {{ evidence.verifyStatus === 0 ? '验证' : '重新验证' }}
+                </el-button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="right-panel">
@@ -87,7 +154,9 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { VideoPlay, VideoPause, Clock, CircleCheck, CircleClose } from '@element-plus/icons-vue';
+import { VideoPlay, VideoPause, Clock, CircleCheck, CircleClose, Lock } from '@element-plus/icons-vue';
+import { getEvidenceListByBusiness, verifyEvidence } from '@/api/blockchain.js';
+import { ElMessage } from 'element-plus';
 
 const props = defineProps({
   data: {
@@ -100,6 +169,11 @@ const props = defineProps({
     default: false
   }
 });
+
+const evidenceList = ref([]);
+const evidenceLoading = ref(false);
+const verifying = ref(false);
+const verifyingEvidenceId = ref(null);
 
 const flowNodes = computed(() => {
   if (!props.data.processNodes || props.data.processNodes.length === 0) {
@@ -184,6 +258,74 @@ const formatTime = (time) => {
     minute: '2-digit'
   });
 };
+
+const getEvidenceTypeTag = (businessType) => {
+  const map = { 'APPLY': 'primary', 'APPROVE': 'success', 'STAMP': 'warning' };
+  return map[businessType] || 'info';
+};
+
+const loadEvidenceList = async () => {
+  if (!props.data.id) return;
+  
+  evidenceLoading.value = true;
+  try {
+    const response = await getEvidenceListByBusiness(props.data.id);
+    if (response.status === 200 && response.data) {
+      evidenceList.value = response.data || [];
+    } else {
+      evidenceList.value = [];
+    }
+  } catch (error) {
+    console.error('获取存证列表失败:', error);
+    evidenceList.value = [];
+  } finally {
+    evidenceLoading.value = false;
+  }
+};
+
+const handleVerify = async (evidence) => {
+  verifying.value = true;
+  verifyingEvidenceId.value = evidence.id;
+  
+  try {
+    const response = await verifyEvidence(evidence.id);
+    if (response.status === 200 && response.data) {
+      const result = response.data;
+      
+      const index = evidenceList.value.findIndex(e => e.id === evidence.id);
+      if (index !== -1) {
+        if (result.isValid && result.isDataConsistent) {
+          ElMessage.success('验证通过：数据完整性验证通过，未被篡改，且与当前数据库数据一致');
+          evidenceList.value[index].verifyStatus = 1;
+          evidenceList.value[index].verifyStatusName = '验证通过';
+        } else if (!result.isValid) {
+          ElMessage.error('验证失败：数据完整性验证失败，可能已被篡改');
+          evidenceList.value[index].verifyStatus = 2;
+          evidenceList.value[index].verifyStatusName = '验证失败';
+        } else {
+          ElMessage.error('验证失败：数据完整性验证通过，但与当前数据库数据不一致，数据可能已被篡改');
+          evidenceList.value[index].verifyStatus = 2;
+          evidenceList.value[index].verifyStatusName = '验证失败';
+        }
+        evidenceList.value[index].verifyTime = new Date().toISOString();
+      }
+    } else {
+      ElMessage.error('验证失败');
+    }
+  } catch (error) {
+    console.error('验证失败:', error);
+    ElMessage.error('验证失败');
+  } finally {
+    verifying.value = false;
+    verifyingEvidenceId.value = null;
+  }
+};
+
+watch(() => props.data.id, () => {
+  if (props.data.id) {
+    loadEvidenceList();
+  }
+}, { immediate: true });
 </script>
 
 <style scoped>
@@ -238,6 +380,130 @@ const formatTime = (time) => {
 .flow-steps-container {
   flex: 1;
   padding: 8px 0;
+}
+
+.blockchain-container {
+  flex: 1;
+  padding: 8px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.empty-evidence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.evidence-item {
+  background: #f8f9fa;
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  padding: 12px;
+  transition: all 0.3s ease;
+}
+
+.evidence-item:hover {
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
+}
+
+.evidence-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.evidence-type {
+  flex-shrink: 0;
+}
+
+.evidence-no {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.evidence-no .label {
+  color: #909399;
+}
+
+.evidence-no .value {
+  color: #303133;
+  font-weight: 500;
+}
+
+.evidence-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.info-row .label {
+  color: #909399;
+  flex-shrink: 0;
+}
+
+.info-row .value {
+  color: #303133;
+  font-weight: 500;
+}
+
+.info-row .value.hash {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+
+.evidence-verify {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px dashed #dcdfe6;
+}
+
+.verify-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.verify-status .label {
+  color: #909399;
+  font-size: 12px;
+}
+
+.verify-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.verify-time .label {
+  color: #909399;
+}
+
+.verify-time .value {
+  color: #303133;
+  font-weight: 500;
 }
 
 .step-title {

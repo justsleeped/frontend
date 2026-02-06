@@ -147,6 +147,17 @@
                                         />
                                     </el-select>
                                 </el-form-item>
+                                <el-form-item label="印章分类">
+                                    <el-select
+                                        v-model="templateConfig.sealCategory"
+                                        class="w-full"
+                                        placeholder="请选择印章分类"
+                                        clearable
+                                    >
+                                        <el-option label="院章" :value="1" />
+                                        <el-option label="党章" :value="2" />
+                                    </el-select>
+                                </el-form-item>
                             </el-form>
                         </div>
                     </el-tab-pane>
@@ -236,7 +247,8 @@ const templateConfig = reactive({
     name: '',
     processKey: '',
     description: '',
-    allowedRoles: []
+    allowedRoles: [],
+    sealCategory: null
 });
 
 watch(() => props.template, (newTemplate) => {
@@ -245,6 +257,7 @@ watch(() => props.template, (newTemplate) => {
         templateConfig.processKey = newTemplate.processKey || '';
         templateConfig.description = newTemplate.description || '';
         templateConfig.allowedRoles = newTemplate.allowedRoles || [];
+        templateConfig.sealCategory = newTemplate.sealCategory || null;
     }
 }, {immediate: true});
 

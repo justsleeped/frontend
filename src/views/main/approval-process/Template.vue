@@ -276,6 +276,7 @@ const save = async (data) => {
         currentTemplate.value.name = template.name || process.name || currentTemplate.value.name;
         currentTemplate.value.description = template.description || currentTemplate.value.description;
         currentTemplate.value.allowedRoles = template.allowedRoles || currentTemplate.value.allowedRoles;
+        currentTemplate.value.sealCategory = template.sealCategory || currentTemplate.value.sealCategory;
 
         let res;
         if (currentTemplate.value.id) {

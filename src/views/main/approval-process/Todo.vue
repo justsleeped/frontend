@@ -73,7 +73,7 @@
                 </el-table-column>
                 <el-table-column prop="applyNo" label="申请单号" min-width="150"/>
                 <el-table-column prop="taskName" label="任务名称" min-width="120"/>
-                <el-table-column prop="processName" label="流程名称" min-width="120"/>
+                <el-table-column prop="processName" label="流程名称" min-width="150"/>
                 <el-table-column prop="applicantName" label="申请人" min-width="100"/>
                 <el-table-column prop="sealName" label="印章名称" min-width="120"/>
                 <el-table-column prop="statusName" label="申请状态" min-width="100" align="center">
@@ -84,7 +84,11 @@
                     </template>
                 </el-table-column>
                 <el-table-column prop="currentNodeName" label="当前节点" min-width="120"/>
-                <el-table-column prop="taskCreateTime" label="任务创建时间" min-width="160"/>
+                <el-table-column prop="taskCreateTime" label="任务创建时间" min-width="160">
+                    <template #default="{ row }">
+                        {{ formatTime(row.taskCreateTime) }}
+                    </template>
+                </el-table-column>
                 <el-table-column label="操作" min-width="200" fixed="right" align="center">
                     <template #default="{ row }">
                         <div class="flex items-center justify-center space-x-2">
@@ -224,6 +228,18 @@ const getStatusTagType = (status) => {
 const getUrgencyTagType = (level) => {
     const map = {1: 'info', 2: 'warning', 3: 'danger'};
     return map[level] || 'info';
+};
+
+const formatTime = (time) => {
+    if (!time) return '-';
+    const date = new Date(time);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 };
 
 const getTodoList = async () => {

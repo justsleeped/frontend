@@ -1,101 +1,96 @@
 <template>
   <div class="home-view">
-    <h1 class="text-2xl font-bold text-gray-800 mb-6">智能印章管控系统 - 首页</h1>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow p-6 text-white">
-        <div class="flex items-center">
-          <i class="fas fa-stamp text-3xl mr-4"></i>
-          <div>
-            <div class="text-3xl font-bold">12</div>
-            <div class="text-blue-100">印章数量</div>
-          </div>
+    <h1 class="home-title">智能印章管控系统</h1>
+    
+    <div class="overview-cards">
+      <div class="card">
+        <div class="card-icon">
+          <el-icon><Document /></el-icon>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ statistics.sealCount }}</div>
+          <div class="card-label">印章数量</div>
         </div>
       </div>
       
-      <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg shadow p-6 text-white">
-        <div class="flex items-center">
-          <i class="fas fa-tasks text-3xl mr-4"></i>
-          <div>
-            <div class="text-3xl font-bold">5</div>
-            <div class="text-green-100">待审批</div>
-          </div>
+      <div class="card">
+        <div class="card-icon">
+          <el-icon><Clock /></el-icon>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ statistics.todoCount }}</div>
+          <div class="card-label">待审批</div>
         </div>
       </div>
       
-      <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg shadow p-6 text-white">
-        <div class="flex items-center">
-          <i class="fas fa-history text-3xl mr-4"></i>
-          <div>
-            <div class="text-3xl font-bold">8</div>
-            <div class="text-yellow-100">本月使用</div>
-          </div>
+      <div class="card">
+        <div class="card-icon">
+          <el-icon><CircleCheck /></el-icon>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ statistics.monthlyUsage }}</div>
+          <div class="card-label">本月使用</div>
         </div>
       </div>
       
-      <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow p-6 text-white">
-        <div class="flex items-center">
-          <i class="fas fa-users text-3xl mr-4"></i>
-          <div>
-            <div class="text-3xl font-bold">24</div>
-            <div class="text-purple-100">用户数</div>
-          </div>
+      <div class="card">
+        <div class="card-icon">
+          <el-icon><User /></el-icon>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ statistics.userCount }}</div>
+          <div class="card-label">用户数</div>
         </div>
       </div>
     </div>
     
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-white rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">最近活动</h2>
-        <ul class="space-y-3">
-          <li class="flex items-start">
-            <i class="fas fa-circle text-blue-500 text-xs mt-1.5 mr-3"></i>
-            <div>
-              <p class="font-medium text-gray-700">张三 申请使用合同章</p>
-              <p class="text-sm text-gray-500">2分钟前</p>
+    <div class="content-grid">
+      <div class="content-card">
+        <h2 class="card-title">最近活动</h2>
+        <div class="activity-list" v-loading="loading">
+          <div v-if="recentActivities.length === 0" class="empty-state">
+            暂无活动记录
+          </div>
+          <div v-else class="activity-item" v-for="activity in recentActivities" :key="activity.id">
+            <div class="activity-icon" :class="getActivityIconClass(activity)">
+              <el-icon v-if="activity.activityType === 'apply'">
+                <Document v-if="activity.status === 0" />
+                <Loading v-else-if="activity.status === 1" />
+                <CircleCheck v-else-if="activity.status === 2" />
+                <CircleClose v-else-if="activity.status === 3" />
+                <CircleClose v-else />
+              </el-icon>
+              <el-icon v-else>
+                <CircleCheck v-if="activity.approveResult === 1" />
+                <CircleClose v-else />
+              </el-icon>
             </div>
-          </li>
-          <li class="flex items-start">
-            <i class="fas fa-circle text-green-500 text-xs mt-1.5 mr-3"></i>
-            <div>
-              <p class="font-medium text-gray-700">李四 的用章申请已批准</p>
-              <p class="text-sm text-gray-500">15分钟前</p>
+            <div class="activity-content">
+              <p class="activity-text">{{ getActivityText(activity) }}</p>
+              <p class="activity-time">{{ formatTime(activity.displayTime) }}</p>
             </div>
-          </li>
-          <li class="flex items-start">
-            <i class="fas fa-circle text-yellow-500 text-xs mt-1.5 mr-3"></i>
-            <div>
-              <p class="font-medium text-gray-700">王五 提交了新印章申请</p>
-              <p class="text-sm text-gray-500">1小时前</p>
-            </div>
-          </li>
-          <li class="flex items-start">
-            <i class="fas fa-circle text-red-500 text-xs mt-1.5 mr-3"></i>
-            <div>
-              <p class="font-medium text-gray-700">赵六 的申请被驳回</p>
-              <p class="text-sm text-gray-500">2小时前</p>
-            </div>
-          </li>
-        </ul>
+          </div>
+        </div>
       </div>
       
-      <div class="bg-white rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">快速操作</h2>
-        <div class="grid grid-cols-2 gap-4">
-          <button class="flex flex-col items-center justify-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
-            <i class="fas fa-file-alt text-blue-600 text-2xl mb-2"></i>
-            <span class="text-gray-700">新建申请</span>
+      <div class="content-card">
+        <h2 class="card-title">快速操作</h2>
+        <div class="quick-actions">
+          <button class="action-btn" @click="goToNewApply">
+            <el-icon><Document /></el-icon>
+            <span>新建申请</span>
           </button>
-          <button class="flex flex-col items-center justify-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
-            <i class="fas fa-tasks text-green-600 text-2xl mb-2"></i>
-            <span class="text-gray-700">待办审批</span>
+          <button class="action-btn" @click="goToTodoTasks">
+            <el-icon><Clock /></el-icon>
+            <span>待办审批</span>
           </button>
-          <button class="flex flex-col items-center justify-center p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors">
-            <i class="fas fa-history text-yellow-600 text-2xl mb-2"></i>
-            <span class="text-gray-700">使用记录</span>
+          <button class="action-btn" @click="goToMyApplies">
+            <el-icon><List /></el-icon>
+            <span>已办审批</span>
           </button>
-          <button class="flex flex-col items-center justify-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
-            <i class="fas fa-cog text-purple-600 text-2xl mb-2"></i>
-            <span class="text-gray-700">系统设置</span>
+          <button class="action-btn" @click="goToMonitor">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>监控大屏</span>
           </button>
         </div>
       </div>
@@ -104,11 +99,346 @@
 </template>
 
 <script setup>
-// 首页组件逻辑
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { getSealInfoList, getTodoTaskCount, getRecentActivities, getUserList } from '@/api/home';
+import { Document, Clock, CircleCheck, CircleClose, Loading, User, List, DataAnalysis } from '@element-plus/icons-vue';
+
+const router = useRouter();
+
+const loading = ref(false);
+const statistics = ref({
+  sealCount: 0,
+  todoCount: 0,
+  monthlyUsage: 0,
+  userCount: 0
+});
+const recentActivities = ref([]);
+
+const loadStatistics = async () => {
+  try {
+    const [sealRes, todoRes, userRes] = await Promise.all([
+      getSealInfoList({ current: 1, size: 1 }),
+      getTodoTaskCount(),
+      getUserList({ current: 1, size: 1 })
+    ]);
+    
+    statistics.value.sealCount = sealRes.data.total || 0;
+    statistics.value.todoCount = todoRes.data || 0;
+    statistics.value.userCount = userRes.data.total || 0;
+  } catch (error) {
+    console.error('加载统计数据失败:', error);
+  }
+};
+
+const loadRecentActivities = async () => {
+  loading.value = true;
+  try {
+    const response = await getRecentActivities();
+    
+    const applyList = response.data.list || [];
+    
+    const activities = [];
+    
+    applyList.forEach(apply => {
+      activities.push({
+        ...apply,
+        activityType: 'apply',
+        displayTime: apply.applyTime
+      });
+      
+      if (apply.approvalRecords && apply.approvalRecords.length > 0) {
+        apply.approvalRecords.forEach(record => {
+          activities.push({
+            ...record,
+            activityType: 'approval',
+            displayTime: record.approveTime || record.taskStartTime,
+            applicantName: apply.applicantName,
+            sealName: apply.sealName
+          });
+        });
+      }
+    });
+    
+    activities.sort((a, b) => new Date(b.displayTime) - new Date(a.displayTime));
+    
+    recentActivities.value = activities.slice(0, 5);
+    
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    
+    const monthlyCount = applyList.filter(activity => {
+      const applyDate = new Date(activity.applyTime);
+      return applyDate.getMonth() === currentMonth && applyDate.getFullYear() === currentYear;
+    }).length;
+    
+    statistics.value.monthlyUsage = monthlyCount;
+  } catch (error) {
+    console.error('加载最近活动失败:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const getStatusClass = (status) => {
+  const statusMap = {
+    0: 'status-pending',
+    1: 'status-progress',
+    2: 'status-approved',
+    3: 'status-rejected',
+    4: 'status-revoked'
+  };
+  return statusMap[status] || 'status-default';
+};
+
+const getActivityIconClass = (activity) => {
+  if (activity.activityType === 'approval') {
+    return activity.approveResult === 1 ? 'status-approved' : 'status-rejected';
+  }
+  return getStatusClass(activity.status);
+};
+
+const getActivityText = (activity) => {
+  if (activity.activityType === 'approval') {
+    const resultText = activity.approveResult === 1 ? '同意' : '拒绝';
+    return `${activity.approverName} ${resultText}了 ${activity.applicantName} 的申请`;
+  }
+  return `${activity.applicantName} 申请使用 ${activity.sealName}`;
+};
+
+const formatTime = (time) => {
+  if (!time) return '';
+  const now = new Date();
+  const createTime = new Date(time);
+  const diff = now - createTime;
+  
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+  
+  if (minutes < 1) return '刚刚';
+  if (minutes < 60) return `${minutes}分钟前`;
+  if (hours < 24) return `${hours}小时前`;
+  if (days < 7) return `${days}天前`;
+  return createTime.toLocaleDateString('zh-CN');
+};
+
+const goToNewApply = () => {
+  router.push('/main/seal-center/application');
+};
+
+const goToTodoTasks = () => {
+  router.push('/main/approval-process/todo');
+};
+
+const goToMyApplies = () => {
+  router.push('/main/approval-process/done');
+};
+
+const goToMonitor = () => {
+  router.push('/main/approval-process/monitor');
+};
+
+onMounted(() => {
+  loadStatistics();
+  loadRecentActivities();
+});
 </script>
 
 <style scoped>
 .home-view {
-  /* 首页样式 */
+  padding: 20px;
+  background: #ffffff;
+  min-height: calc(100vh - 120px);
+}
+
+.home-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1e3a8a;
+  margin-bottom: 24px;
+}
+
+.overview-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #1e3a8a;
+}
+
+.card-content {
+  flex: 1;
+}
+
+.card-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #1e3a8a;
+  margin-bottom: 4px;
+}
+
+.card-label {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.content-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e3a8a;
+  margin-bottom: 16px;
+}
+
+.activity-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.empty-state {
+  text-align: center;
+  color: #9ca3af;
+  padding: 40px 0;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.status-approved {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.status-progress {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.status-revoked {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+.activity-time {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: #374151;
+}
+
+.action-btn:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  transform: translateY(-2px);
+}
+
+.action-btn .el-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+  color: #1e3a8a;
+}
+
+.action-btn span {
+  font-size: 14px;
 }
 </style>

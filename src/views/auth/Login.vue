@@ -2,13 +2,29 @@
   <div class="bg-background min-h-screen flex items-center justify-center" style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
     <div class="login-card" 
          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 102, 204, 0.15); overflow: hidden; max-width: 450px; width: 100%; border: 1px solid rgba(189, 195, 199, 0.2);">
-      <div class="form-body" style="padding: 40px;">
+      <div class="form-body" style="padding: 20px 40px;">
         <div class="text-center mb-8">
           <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i class="fas fa-stamp text-primary text-2xl"></i>
+            <i :class="loginType === 'student' ? 'fas fa-user-graduate' : 'fas fa-chalkboard-teacher'" class="text-primary text-2xl"></i>
           </div>
-          <h1 class="text-2xl font-bold text-gray-800">智能印章管控系统</h1>
-          <p class="text-gray-600 mt-2">政企级合规印章管理平台</p>
+          <p class="text-gray-600 mt-2">{{ loginType === 'student' ? '学生端智能印章管控系统' : '教师端智能印章管控系统' }}</p>
+        </div>
+
+        <div class="login-type-tabs" style="display: flex; background: #F0F4F8; border-radius: 12px; padding: 4px; margin-bottom: 24px;">
+          <button 
+            @click="switchLoginType('student')"
+            :class="{ 'active': loginType === 'student' }"
+            style="flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; color: #7F8C8D; background: transparent;"
+          >
+            学生登录
+          </button>
+          <button 
+            @click="switchLoginType('teacher')"
+            :class="{ 'active': loginType === 'teacher' }"
+            style="flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; color: #7F8C8D; background: transparent;"
+          >
+            教师登录
+          </button>
         </div>
         
         <form @submit.prevent="handleLogin">
@@ -70,14 +86,7 @@
           <div style="flex: 1; border-bottom: 1px solid rgba(189, 195, 199, 0.3);"></div>
           <span style="padding: 0 15px; color: #7F8C8D; font-size: 14px;">或</span>
           <div style="flex: 1; border-bottom: 1px solid rgba(189, 195, 199, 0.3);"></div>
-        </div>
-        
-        <div class="social-login">
-          <div class="grid grid-cols-1 gap-3">
-            <!-- Removed social login options as requested -->
-          </div>
-        </div>
-        
+        </div>        
         <div class="links mt-6" style="text-align: center; margin-top: 20px;">
           <p class="text-gray-600" style="color: #7F8C8D;">还没有账户？ <router-link to="/register" class="text-primary font-medium" style="color: #0066CC; font-weight: 500;">立即注册</router-link></p>
         </div>
@@ -95,11 +104,17 @@ import { useUserStore } from '@/stores/userStore.js';
 
 const router = useRouter();
 
-// 定义响应式数据
+const loginType = ref('student');
 const username = ref('');
 const password = ref('');
 const rememberMe = ref(false);
 const loading = ref(false);
+
+const switchLoginType = (type) => {
+  loginType.value = type;
+  username.value = '';
+  password.value = '';
+};
 
 // 登录处理函数
 const handleLogin = async () => {
@@ -122,7 +137,7 @@ const handleLogin = async () => {
       
       ElMessage.success('登录成功！欢迎使用智能印章管控系统。');
       
-      router.push('/main');
+      router.push('/main/home');
     } else {
       ElMessage.error('登录失败：' + (response.statusText || '未知错误'));
     }
@@ -178,6 +193,16 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.login-type-tabs button.active {
+  background: #0066CC;
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.3);
+}
+
+.login-type-tabs button:hover:not(.active) {
+  background: rgba(0, 102, 204, 0.1);
+}
+
 .form-body {
   padding: 40px;
 }
