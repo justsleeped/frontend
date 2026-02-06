@@ -46,14 +46,3 @@ export const suspendWorkflowTemplate = (id) => {
 export const activateWorkflowTemplate = (id) => {
     return apiClient.post(`/v1/workflowTemplate/${id}/activate`);
 };
-
-// 获取角色列表
-export const getRoleList = () => {
-    return apiClient.get('/v1/workflowTemplate/roles');
-};
-
-// 获取用户列表
-export const getUserList = (roleId) => {
-    const params = roleId ? { roleId } : {};
-    return apiClient.get('/v1/workflowTemplate/users', { params });
-};

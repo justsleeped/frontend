@@ -199,7 +199,7 @@ import {ref, reactive, onMounted, onBeforeUnmount, watch} from 'vue';
 import {ElMessage} from 'element-plus';
 import {Setting, Pointer, ZoomIn, ZoomOut, Aim, Download, Picture, Check, View, Upload} from '@element-plus/icons-vue';
 import BpmnModeler from 'bpmn-js/lib/Modeler';
-import {getUserList} from '@/api/workflowTemplate.js';
+import {getUserList} from '@/api/user.js';
 
 import 'diagram-js/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn.css';

@@ -146,12 +146,18 @@ const handleLogin = async () => {
     let errorMessage = '登录失败';
     if (error.response) {
       // 服务器返回了错误状态码
-      if (error.response.status === 401) {
+      const status = error.response.status;
+      const responseData = error.response.data;
+      
+      if (status === 401) {
         errorMessage = '用户名或密码错误';
-      } else if (error.response.status === 400) {
-        errorMessage = '请求参数错误';
+      } else if (status === 400) {
+        // 优先显示后端返回的具体错误信息
+        errorMessage = responseData?.statusText || '请求参数错误';
+      } else if (status === 500) {
+        errorMessage = '服务器内部错误，请稍后重试';
       } else {
-        errorMessage = error.response.data?.message || `服务器错误 (${error.response.status})`;
+        errorMessage = responseData?.statusText || `服务器错误 (${status})`;
       }
     } else if (error.request) {
       // 请求已发出但没有收到响应

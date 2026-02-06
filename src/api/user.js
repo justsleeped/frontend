@@ -6,6 +6,12 @@ export const getUserPage = (params) => {
   return apiClient.post('/v1/sysUser/page', params);
 };
 
+// 获取用户列表
+export const getUserList = (roleId) => {
+  const params = roleId ? { roleId } : {};
+  return apiClient.get('/v1/sysUser/list', { params });
+};
+
 // 新增用户
 export const addUser = (userData) => {
   return apiClient.post('/v1/sysUser/add', userData);

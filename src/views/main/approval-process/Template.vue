@@ -104,9 +104,8 @@
                         <span>更新于: {{ formatDate(template.updateTime) }}</span>
                         <span class="flex items-center">
                             <el-icon class="mr-1"><User/></el-icon>
-                            {{
-                                template.allowedRoles?.length > 0 ? template.allowedRoles.length + '个角色可发起' : '全员可发起'
-                            }}
+                            <span v-if="!template.allowedRoleNames || template.allowedRoleNames.length === 0">全员可发起</span>
+                            <span v-else>{{ template.allowedRoleNames.join('、') }}可发起</span>
                         </span>
                     </div>
                 </div>
@@ -174,13 +173,13 @@ import {
     addWorkflowTemplate,
     deleteWorkflowTemplate,
     deployWorkflowTemplate,
-    getRoleList,
     getWorkflowTemplateById,
     getWorkflowTemplatePage,
     suspendWorkflowTemplate,
     undeployWorkflowTemplate,
     updateWorkflowTemplate
 } from '@/api/workflowTemplate.js';
+import {getRoleList} from '@/api/role.js';
 
 const loading = ref(false);
 const templateList = ref([]);
@@ -208,6 +207,10 @@ const fetchData = async () => {
         if (res.status === 200) {
             templateList.value = res.data.list || [];
             pagination.total = parseInt(res.data.total) || 0;
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
+        } else {
+            ElMessage.error(res.statusText || '加载模板列表失败');
         }
     } catch (err) {
         ElMessage.error('加载模板列表失败');
@@ -225,6 +228,8 @@ const fetchBaseData = async () => {
                 name: role.name,
                 id: String(role.id)
             }));
+        } else if (rolesRes.status === 403) {
+            ElMessage.error(rolesRes.statusText || '权限不足，无法访问该资源');
         }
     } catch (err) {
         console.error('获取基础数据失败', err);
@@ -255,6 +260,10 @@ const handleEditTemplate = async (template) => {
             currentTemplate.value = res.data;
             xml.value = res.data.bpmnXml || '';
             bpmnEditorVisible.value = true;
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
+        } else {
+            ElMessage.error(res.statusText || '加载模板详情失败');
         }
     } catch (err) {
         ElMessage.error('加载模板详情失败');
@@ -289,6 +298,10 @@ const save = async (data) => {
             ElMessage.success('保存成功');
             bpmnEditorVisible.value = false;
             fetchData();
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
+        } else {
+            ElMessage.error(res.statusText || '保存失败');
         }
     } catch (err) {
         ElMessage.error(err.response?.data?.message || '保存失败');
@@ -314,9 +327,15 @@ const handleDeployTemplate = async (template) => {
         if (res.status === 200) {
             ElMessage.success('流程部署成功');
             fetchData();
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
+        } else {
+            ElMessage.error(res.statusText || '部署失败');
         }
     } catch (err) {
-        if (err !== 'cancel') ElMessage.error('部署失败');
+        if (err !== 'cancel') {
+            ElMessage.error('部署失败');
+        }
     }
 };
 
@@ -330,9 +349,15 @@ const handleUndeployTemplate = async (template) => {
         if (res.status === 200) {
             ElMessage.success('取消部署成功');
             fetchData();
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
+        } else {
+            ElMessage.error(res.statusText || '取消部署失败');
         }
     } catch (err) {
-        if (err !== 'cancel') ElMessage.error('取消部署失败');
+        if (err !== 'cancel') {
+            ElMessage.error('取消部署失败');
+        }
     }
 };
 
@@ -346,6 +371,10 @@ const handleSuspendTemplate = async (template) => {
         if (res.status === 200) {
             fetchData();
             ElMessage.success('挂起成功');
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
+        } else {
+            ElMessage.error(res.statusText || '挂起失败');
         }
     } catch (err) {
         if (err !== 'cancel') {
@@ -364,6 +393,10 @@ const handleActivateTemplate = async (template) => {
         if (res.status === 200) {
             fetchData();
             ElMessage.success('激活成功');
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
+        } else {
+            ElMessage.error(res.statusText || '激活失败');
         }
     } catch (err) {
         if (err !== 'cancel') {
@@ -379,6 +412,8 @@ const handleDeleteTemplate = async (template) => {
         if (res.status === 200) {
             ElMessage.success('删除成功');
             fetchData();
+        } else if (res.status === 403) {
+            ElMessage.error(res.statusText || '权限不足，无法访问该资源');
         }
     } catch (err) {
     }

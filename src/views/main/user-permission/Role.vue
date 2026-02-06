@@ -386,7 +386,7 @@ const handleEdit = (row) => {
 const handleDelete = async (id) => {
     try {
         const response = await deleteRole(id.toString());
-        if (response.status === 200 && response.data === true) {
+        if (response.status === 200) {
             ElMessage.success('删除成功');
             getRoleList();
         } else {
@@ -414,7 +414,11 @@ const handleSubmit = () => {
             }
 
             if (response.status === 200) {
-                if ((formData.id && response.data === true) || (!formData.id && response.data > 0)) {
+                if (!formData.id && response.data > 0) {
+                    ElMessage.success(`${formData.id ? '更新' : '添加'}成功`);
+                    dialogVisible.value = false;
+                    getRoleList();
+                } else if (formData.id) {
                     ElMessage.success(`${formData.id ? '更新' : '添加'}成功`);
                     dialogVisible.value = false;
                     getRoleList();
@@ -461,7 +465,7 @@ const handleBatchDelete = async () => {
         const idsStr = ids.join(',');
 
         const response = await deleteRole(idsStr);
-        if (response.status === 200 && response.data === true) {
+        if (response.status === 200) {
             ElMessage.success('批量删除成功');
             getRoleList(); // 重新获取数据
             selectedRows.value = []; // 清空选中项

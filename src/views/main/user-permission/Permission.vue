@@ -268,12 +268,8 @@ const formRules = {
         {required: true, message: '请输入权限名称', trigger: 'blur'},
         {min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur'}
     ],
-    resource: [
-        {required: true, message: '请输入资源标识', trigger: 'blur'}
-    ],
-    action: [
-        {required: true, message: '请输入操作', trigger: 'blur'}
-    ],
+    resource: [],
+    action: [],
     type: [
         {required: true, message: '请选择类型', trigger: 'change'}
     ]
@@ -360,7 +356,7 @@ const handleEdit = (row) => {
 const handleDelete = async (id) => {
     try {
         const response = await deletePermission(id.toString());
-        if (response.status === 200 && response.data === true) {
+        if (response.status === 200) {
             ElMessage.success('删除成功');
             getPermissionList();
         } else {
@@ -388,7 +384,11 @@ const handleSubmit = () => {
             }
 
             if (response.status === 200) {
-                if ((formData.id && response.data === true) || (!formData.id && response.data > 0)) {
+                if (!formData.id && response.data > 0) {
+                    ElMessage.success(`${formData.id ? '更新' : '添加'}成功`);
+                    dialogVisible.value = false;
+                    getPermissionList();
+                } else if (formData.id) {
                     ElMessage.success(`${formData.id ? '更新' : '添加'}成功`);
                     dialogVisible.value = false;
                     getPermissionList();
@@ -437,7 +437,7 @@ const handleBatchDelete = async () => {
         const idsStr = ids.join(',');
 
         const response = await deletePermission(idsStr);
-        if (response.status === 200 && response.data === true) {
+        if (response.status === 200) {
             ElMessage.success('批量删除成功');
             getPermissionList(); // 重新获取数据
             selectedRows.value = []; // 清空选中项

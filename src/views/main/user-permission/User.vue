@@ -510,7 +510,7 @@ const handleEdit = (row) => {
 const handleDelete = async (id) => {
     try {
         const response = await deleteUser(id.toString());
-        if (response.status === 200 && response.data === true) {
+        if (response.status === 200) {
             ElMessage.success('删除成功');
             getUserList();
         } else {
@@ -638,7 +638,7 @@ const handleBatchDelete = async () => {
         const ids = selectedRows.value.map(row => row.id).join(',');
         const response = await deleteUser(ids);
 
-        if (response.status === 200 && response.data === true) {
+        if (response.status === 200) {
             ElMessage.success('批量删除成功');
             getUserList();
             selectedRows.value = [];
