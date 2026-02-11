@@ -92,7 +92,7 @@
                             }}</span>
                     </template>
                 </el-table-column>
-                <el-table-column prop="code" label="权限编码" min-width="120"/>
+                <el-table-column prop="code" label="权限编码" min-width="150"/>
                 <el-table-column prop="name" label="权限名称" min-width="120"/>
                 <el-table-column prop="resource" label="资源标识" min-width="120"/>
                 <el-table-column prop="action" label="操作" min-width="100"/>
@@ -208,7 +208,7 @@
                 </el-form-item>
             </el-form>
             <template #footer>
-                <div class="dialog-footer">
+                <div class="flex justify-end gap-2">
                     <el-button @click="dialogVisible = false">取 消</el-button>
                     <el-button type="primary" @click="handleSubmit">确 定</el-button>
                 </div>
@@ -455,15 +455,3 @@ onMounted(() => {
     getPermissionList();
 });
 </script>
-
-<style scoped>
-.permission-container {
-    background-color: #f5f7fa;
-    min-height: calc(100vh - 60px);
-    padding: 20px;
-}
-
-.dialog-footer {
-    text-align: right;
-}
-</style>

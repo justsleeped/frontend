@@ -1,5 +1,12 @@
 <template>
   <div class="bg-background min-h-screen flex items-center justify-center" style="background: linear-gradient(135deg, #F5F7FA 0%, #FFFFFF 100%);">
+    <div v-if="redirecting" class="loading-overlay">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">正在跳转...</p>
+      </div>
+    </div>
+    
     <div class="login-card" 
          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 102, 204, 0.15); overflow: hidden; max-width: 450px; width: 100%; border: 1px solid rgba(189, 195, 199, 0.2);">
       <div class="form-body" style="padding: 20px 40px;">
@@ -109,6 +116,7 @@ const username = ref('');
 const password = ref('');
 const rememberMe = ref(false);
 const loading = ref(false);
+const redirecting = ref(false);
 
 const switchLoginType = (type) => {
   loginType.value = type;
@@ -137,7 +145,12 @@ const handleLogin = async () => {
       
       ElMessage.success('登录成功！欢迎使用智能印章管控系统。');
       
-      router.push('/main/home');
+      loading.value = false;
+      redirecting.value = true;
+      
+      setTimeout(() => {
+        router.push('/main/home');
+      }, 800);
     } else {
       ElMessage.error('登录失败：' + (response.statusText || '未知错误'));
     }
@@ -145,14 +158,12 @@ const handleLogin = async () => {
     console.error('Login error:', error);
     let errorMessage = '登录失败';
     if (error.response) {
-      // 服务器返回了错误状态码
       const status = error.response.status;
       const responseData = error.response.data;
       
       if (status === 401) {
         errorMessage = '用户名或密码错误';
       } else if (status === 400) {
-        // 优先显示后端返回的具体错误信息
         errorMessage = responseData?.statusText || '请求参数错误';
       } else if (status === 500) {
         errorMessage = '服务器内部错误，请稍后重试';
@@ -160,10 +171,8 @@ const handleLogin = async () => {
         errorMessage = responseData?.statusText || `服务器错误 (${status})`;
       }
     } else if (error.request) {
-      // 请求已发出但没有收到响应
       errorMessage = '网络连接错误，请检查网络连接';
     } else {
-      // 其他错误
       errorMessage = error.message || '发生未知错误';
     }
     ElMessage.error(errorMessage);
@@ -305,6 +314,44 @@ onMounted(() => {
 .links a:hover {
   color: #0056b3;
   text-decoration: underline;
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.loading-content {
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #0066CC;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  color: #0066CC;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .flex {

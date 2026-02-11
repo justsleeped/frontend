@@ -181,7 +181,7 @@
             </el-form-item>
         </el-form>
         <template #footer>
-            <div class="dialog-footer">
+            <div class="flex justify-end gap-2">
                 <el-button @click="dialogVisible = false">取 消</el-button>
                 <el-button type="primary" @click="handleSubmit">确 定</el-button>
             </div>
@@ -488,10 +488,3 @@ onMounted(() => {
     getApplyList();
 });
 </script>
-
-<style scoped>
-
-.dialog-footer {
-    text-align: right;
-}
-</style>

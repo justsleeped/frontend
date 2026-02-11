@@ -426,15 +426,6 @@ const formatDate = (date) => {
 </script>
 
 <style scoped>
-
-.template-card {
-    transition: transform 0.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
-}
-
-.template-card:hover {
-    transform: translateY(-4px);
-}
-
 .designer-dialog :deep(.el-dialog__header) {
     padding: 0;
     margin: 0;

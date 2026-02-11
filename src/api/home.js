@@ -10,8 +10,8 @@ export const getTodoTaskCount = () => {
 
 export const getRecentActivities = () => {
   return apiClient.post('/v1/sealApply/page', {
-    current: 1,
-    size: 5,
+    pageNum: 1,
+    pageSize: 5,
     orderBy: 'createTime',
     order: 'desc'
   });

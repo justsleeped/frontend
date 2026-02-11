@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { logout as logoutApi } from '@/api/auth.js';
 
 export const useUserStore = defineStore('user', {
   state: () => {
@@ -63,7 +64,12 @@ export const useUserStore = defineStore('user', {
     },
 
     logout() {
-      this.clearToken();
+      return logoutApi().then(() => {
+        this.clearToken();
+      }).catch((error) => {
+        console.error('Logout API error:', error);
+        this.clearToken();
+      });
     }
   }
 });

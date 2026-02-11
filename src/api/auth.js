@@ -17,3 +17,10 @@ export const register = (userData) => {
 export const logout = () => {
   return apiClient.post('/v1/auth/logout');
 };
+
+// 发送邮箱验证码
+export const sendEmailCode = (email) => {
+  return apiClient.post('/v1/auth/send-email-code', null, {
+    params: { email }
+  });
+};

@@ -80,7 +80,7 @@
                             }}</span>
                     </template>
                 </el-table-column>
-                <el-table-column prop="code" label="角色编码" min-width="120"/>
+                <el-table-column prop="code" label="角色编码" min-width="150"/>
                 <el-table-column prop="name" label="角色名称" min-width="120"/>
                 <el-table-column label="权限" min-width="200">
                     <template #default="{ row }">
@@ -204,7 +204,7 @@
                 </el-form-item>
             </el-form>
             <template #footer>
-                <div class="dialog-footer">
+                <div class="flex justify-end gap-2">
                     <el-button @click="dialogVisible = false">取 消</el-button>
                     <el-button type="primary" @click="handleSubmit">确 定</el-button>
                 </div>
@@ -229,7 +229,7 @@
                 />
             </div>
             <template #footer>
-                <div class="dialog-footer">
+                <div class="flex justify-end gap-2">
                     <el-button @click="permissionDialogVisible = false">取 消</el-button>
                     <el-button type="primary" @click="handleSavePermissions">确 定</el-button>
                 </div>
@@ -554,9 +554,3 @@ onMounted(() => {
     getRoleList();
 });
 </script>
-
-<style scoped>
-.dialog-footer {
-    text-align: right;
-}
-</style>

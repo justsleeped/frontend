@@ -204,7 +204,7 @@
                 </el-form-item>
                 <el-form-item label="印章图片" prop="imageUrl">
                     <el-upload
-                        class="seal-image-uploader"
+                        class="border border-dashed border-gray-300 rounded-md cursor-pointer relative overflow-hidden transition-colors duration-300 w-30 h-30 flex items-center justify-center hover:border-blue-500"
                         :action="uploadAction"
                         :headers="uploadHeaders"
                         :show-file-list="false"
@@ -213,8 +213,8 @@
                         :on-error="handleUploadError"
                         accept="image/jpeg,image/jpg,image/png,image/gif"
                     >
-                        <img v-if="formData.imageUrl" :src="formData.imageUrl" class="seal-image"/>
-                        <el-icon v-else class="seal-uploader-icon"><Plus /></el-icon>
+                        <img v-if="formData.imageUrl" :src="formData.imageUrl" class="w-30 h-30 block object-cover" alt=""/>
+                        <el-icon v-else class="text-2xl text-gray-400"><Plus /></el-icon>
                     </el-upload>
                     <div class="text-gray-500 text-xs mt-1">支持jpg、jpeg、png、gif格式，文件大小不超过10MB</div>
                 </el-form-item>
@@ -234,7 +234,7 @@
                 </el-form-item>
             </el-form>
             <template #footer>
-                <div class="dialog-footer">
+                <div class="flex justify-end gap-2">
                     <el-button @click="dialogVisible = false">取 消</el-button>
                     <el-button type="primary" @click="handleSubmit">确 定</el-button>
                 </div>
@@ -503,39 +503,3 @@ onMounted(() => {
     getSealList();
 });
 </script>
-
-<style scoped>
-.dialog-footer {
-    text-align: right;
-}
-
-.seal-image-uploader {
-    border: 1px dashed #d9d9d9;
-    border-radius: 6px;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.3s;
-    width: 120px;
-    height: 120px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.seal-image-uploader:hover {
-    border-color: #409eff;
-}
-
-.seal-uploader-icon {
-    font-size: 28px;
-    color: #8c939d;
-}
-
-.seal-image {
-    width: 120px;
-    height: 120px;
-    display: block;
-    object-fit: cover;
-}
-</style>

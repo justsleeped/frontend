@@ -167,7 +167,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { register } from '@/api/auth.js';
+import { register, sendEmailCode } from '@/api/auth.js';
 
 const router = useRouter();
 
@@ -257,7 +257,7 @@ const handleRegister = async () => {
 };
 
 // 发送验证码
-const sendVerificationCode = () => {
+const sendVerificationCode = async () => {
   if (!email.value) {
     ElMessage.error('请先填写邮箱地址');
     return;
@@ -270,7 +270,7 @@ const sendVerificationCode = () => {
     return;
   }
   
-  // 模拟发送验证码
+  // 立即开始倒计时，防止重复点击
   isSendingCode.value = true;
   let seconds = countdown.value;
   codeButtonText.value = `${seconds}秒后重发`;
@@ -286,9 +286,24 @@ const sendVerificationCode = () => {
     }
   }, 1000);
   
-  // 模拟API调用
-  console.log(`验证码已发送到: ${email.value}`);
-  ElMessage.success('验证码已发送到您的邮箱，请注意查收！');
+  try {
+    const response = await sendEmailCode(email.value);
+    
+    if (response.status === 200) {
+      ElMessage.success('验证码已发送到您的邮箱，请注意查收！');
+    }
+  } catch (error) {
+    console.error('Send verification code error:', error);
+    let errorMessage = '验证码发送失败';
+    if (error.response) {
+      errorMessage = error.response.data?.message || `服务器错误 (${error.response.status})`;
+    } else if (error.request) {
+      errorMessage = '网络连接错误，请检查网络连接';
+    } else {
+      errorMessage = error.message || '发生未知错误';
+    }
+    ElMessage.error(errorMessage);
+  }
 };
 
 // 设置焦点样式

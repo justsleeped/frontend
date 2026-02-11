@@ -118,11 +118,10 @@ const recentActivities = ref([]);
 const loadStatistics = async () => {
   try {
     const [sealRes, todoRes, userRes] = await Promise.all([
-      getSealInfoList({ current: 1, size: 1 }),
+      getSealInfoList({ pageNum: 1, pageSize: 1 }),
       getTodoTaskCount(),
-      getUserList({ current: 1, size: 1 })
+      getUserList({ pageNum: 1, pageSize: 1 })
     ]);
-    
     statistics.value.sealCount = sealRes.data.total || 0;
     statistics.value.todoCount = todoRes.data || 0;
     statistics.value.userCount = userRes.data.total || 0;
@@ -240,7 +239,8 @@ const goToMonitor = () => {
   router.push('/main/approval-process/monitor');
 };
 
-onMounted(() => {
+onMounted(async () => {
+  await new Promise(resolve => setTimeout(resolve, 300));
   loadStatistics();
   loadRecentActivities();
 });

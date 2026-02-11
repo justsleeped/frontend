@@ -237,7 +237,3 @@ onMounted(() => {
     getDoneList();
 });
 </script>
-
-<style scoped>
-
-</style>

@@ -35,21 +35,21 @@
           </template>
           <el-menu-item index="/main/seal-center/archive">印章档案</el-menu-item>
           <el-menu-item index="/main/seal-center/application">用章申请</el-menu-item>
-          <el-menu-item index="/main/seal-center/record">用章记录</el-menu-item>
+          <el-menu-item v-if="!isStudent" index="/main/seal-center/record">用章记录</el-menu-item>
         </el-sub-menu>
 
-        <el-sub-menu index="/main/approval-process">
+        <el-sub-menu v-if="!isStudent" index="/main/approval-process">
           <template #title>
             <el-icon><component :is="icons.Tickets" /></el-icon>
             <span>审批流程</span>
           </template>
           <el-menu-item index="/main/approval-process/todo">我的待办</el-menu-item>
           <el-menu-item index="/main/approval-process/done">我的已办</el-menu-item>
-          <el-menu-item index="/main/approval-process/template">流程模板</el-menu-item>
+          <el-menu-item v-if="isAdmin" index="/main/approval-process/template">流程模板</el-menu-item>
           <el-menu-item index="/main/approval-process/monitor">流程监控</el-menu-item>
         </el-sub-menu>
 
-        <el-sub-menu index="/main/user-permission">
+        <el-sub-menu v-if="isAdmin" index="/main/user-permission">
           <template #title>
             <el-icon><component :is="icons.User" /></el-icon>
             <span>用户权限</span>
@@ -93,6 +93,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useUserStore } from '@/stores/userStore.js';
+import { ElMessageBox } from 'element-plus';
 import { HomeFilled, Stamp, Tickets, User as UserIcon, Fold, Expand } from '@element-plus/icons-vue';
 
 const icons = {
@@ -109,6 +110,28 @@ const route = useRoute();
 const userInfo = ref(null);
 const isCollapse = ref(false);
 const defaultOpeneds = ref(['/main/seal-center', '/main/approval-process', '/main/user-permission']);
+
+const userStore = useUserStore();
+
+const isStudent = computed(() => {
+  const roles = userStore.getRole || [];
+  try {
+    const roleArray = typeof roles === 'string' ? JSON.parse(roles) : roles;
+    return Array.isArray(roleArray) && roleArray.includes('STUDENT');
+  } catch (e) {
+    return false;
+  }
+});
+
+const isAdmin = computed(() => {
+  const roles = userStore.getRole || [];
+  try {
+    const roleArray = typeof roles === 'string' ? JSON.parse(roles) : roles;
+    return Array.isArray(roleArray) && roleArray.includes('ADMIN');
+  } catch (e) {
+    return false;
+  }
+});
 
 const breadcrumbMap = {
   '/main/home': ['首页'],
@@ -131,7 +154,6 @@ const currentBreadcrumb = computed(() => {
 });
 
 onMounted(async () => {
-  const userStore = useUserStore();
   if(userStore.isLoggedIn) {
     userInfo.value = {
       realName: userStore.getRealName,
@@ -148,11 +170,23 @@ const toggleCollapse = () => {
 
 const handleLogout = async () => {
   try {
+    await ElMessageBox.confirm(
+      '确定要退出登录吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    );
+    
     const userStore = useUserStore();
-    userStore.logout();
+    await userStore.logout();
     router.push('/login');
   } catch (error) {
-    console.error('Logout error:', error);
+    if (error !== 'cancel') {
+      console.error('Logout error:', error);
+    }
   }
 };
 </script>

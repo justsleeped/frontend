@@ -202,9 +202,9 @@
                 </el-form-item>
                 <el-form-item label="性别" prop="gender">
                     <el-radio-group v-model="formData.gender">
-                        <el-radio :label="1">男</el-radio>
-                        <el-radio :label="2">女</el-radio>
-                        <el-radio :label="0">未知</el-radio>
+                        <el-radio :value="1">男</el-radio>
+                        <el-radio :value="2">女</el-radio>
+                        <el-radio :value="0">未知</el-radio>
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item label="角色" prop="roleIds">
@@ -242,7 +242,7 @@
                 </el-form-item>
             </el-form>
             <template #footer>
-                <div class="dialog-footer">
+                <div class="flex justify-end gap-2">
                     <el-button @click="dialogVisible = false">取 消</el-button>
                     <el-button type="primary" @click="handleSubmit">确 定</el-button>
                 </div>
@@ -286,7 +286,7 @@
                 </el-form-item>
             </el-form>
             <template #footer>
-                <div class="dialog-footer">
+                <div class="flex justify-end gap-2">
                     <el-button @click="passwordDialogVisible = false">取 消</el-button>
                     <el-button type="primary" @click="handlePasswordSubmit">确 定</el-button>
                 </div>
@@ -660,9 +660,3 @@ onMounted(async () => {
     getUserList();
 });
 </script>
-
-<style scoped>
-.dialog-footer {
-    text-align: right;
-}
-</style>
