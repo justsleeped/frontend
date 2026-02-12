@@ -253,10 +253,10 @@ const formData = reactive({
 });
 
 const pdfUploading = ref(false);
-const uploadAction = '/api/v1/pdfStamp/upload';
-const uploadHeaders = {
-    'Authorization': localStorage.getItem('token') || ''
-};
+const uploadAction = ref(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:9090/api'}/v1/pdfStamp/upload`);
+const uploadHeaders = ref({
+    'Authorization': `Bearer ${localStorage.getItem('token')}`
+});
 
 const sealCategoryText = computed(() => {
     if (!formData.sealId) return '';
