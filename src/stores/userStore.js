@@ -29,6 +29,14 @@ export const useUserStore = defineStore('user', {
     getToken: (state) => state.token,
     getRealName: (state) => state.realName,
     getRole: (state) => state.role,
+    isStudent: (state) => {
+      const roles = state.role || [];
+      return Array.isArray(roles) && roles.includes('STUDENT');
+    },
+    isAdmin: (state) => {
+      const roles = state.role || [];
+      return Array.isArray(roles) && roles.includes('ADMIN');
+    },
   },
 
   actions: {

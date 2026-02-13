@@ -113,25 +113,8 @@ const defaultOpeneds = ref(['/main/seal-center', '/main/approval-process', '/mai
 
 const userStore = useUserStore();
 
-const isStudent = computed(() => {
-  const roles = userStore.getRole || [];
-  try {
-    const roleArray = typeof roles === 'string' ? JSON.parse(roles) : roles;
-    return Array.isArray(roleArray) && roleArray.includes('STUDENT');
-  } catch (e) {
-    return false;
-  }
-});
-
-const isAdmin = computed(() => {
-  const roles = userStore.getRole || [];
-  try {
-    const roleArray = typeof roles === 'string' ? JSON.parse(roles) : roles;
-    return Array.isArray(roleArray) && roleArray.includes('ADMIN');
-  } catch (e) {
-    return false;
-  }
-});
+const isStudent = computed(() => userStore.isStudent);
+const isAdmin = computed(() => userStore.isAdmin);
 
 const breadcrumbMap = {
   '/main/home': ['首页'],

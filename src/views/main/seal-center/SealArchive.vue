@@ -58,13 +58,13 @@
                     <el-button @click="handleResetQuery">
                         重置
                     </el-button>
-                    <el-button type="danger" @click="handleBatchDelete" :disabled="selectedRows.length === 0">
+                    <el-button type="danger" @click="handleBatchDelete" :disabled="selectedRows.length === 0" v-if="!isStudent">
                         <el-icon>
                             <Delete/>
                         </el-icon>
                         批量删除
                     </el-button>
-                    <el-button type="primary" @click="handleAdd">
+                    <el-button type="primary" @click="handleAdd" v-if="!isStudent">
                         <el-icon>
                             <Plus/>
                         </el-icon>
@@ -83,7 +83,7 @@
                 fit
                 max-height="360"
             >
-                <el-table-column type="selection" width="55"/>
+                <el-table-column type="selection" width="55" v-if="!isStudent"/>
                 <el-table-column type="index" label="序号" width="60" align="center">
                     <template #default="{ $index }">
                         <span class="text-gray-600 font-medium">{{
@@ -130,7 +130,7 @@
                 <el-table-column label="操作" min-width="200" fixed="right" align="center">
                     <template #default="{ row }">
                         <div class="flex items-center justify-center space-x-2">
-                            <el-button size="small" @click="handleEdit(row)" type="primary" plain>
+                            <el-button size="small" @click="handleEdit(row)" type="primary" plain v-if="!isStudent">
                                 <el-icon>
                                     <Edit/>
                                 </el-icon>
@@ -139,6 +139,7 @@
                             <el-popconfirm
                                 title="确定要删除此印章吗？"
                                 @confirm="handleDelete(row.id)"
+                                v-if="!isStudent"
                             >
                                 <template #reference>
                                     <el-button size="small" type="danger" plain>
@@ -244,10 +245,14 @@
 </template>
 
 <script setup>
-import {onMounted, reactive, ref} from 'vue';
+import {onMounted, reactive, ref, computed} from 'vue';
 import {ElMessage} from 'element-plus';
 import {addSeal, deleteSeal, getSealPage, updateSeal} from '@/api/seal.js';
 import {Delete, Edit, Plus, Search} from '@element-plus/icons-vue';
+import {useUserStore} from '@/stores/userStore.js';
+
+const userStore = useUserStore();
+const isStudent = computed(() => userStore.isStudent);
 
 const sealList = ref([]);
 const loading = ref(false);
